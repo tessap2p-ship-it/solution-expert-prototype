@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>需求文档 · 方案专家智能体</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:#0f172a;background:#fff;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{flex:0 0 auto;border-bottom:1px solid #e6ebf2;background:#fff;padding:14px 24px 0}
+.hd{display:flex;align-items:baseline;gap:10px}
+.hd h2{margin:0;font-size:15px;font-weight:600}
+.hd p{margin:0;font-size:11.5px;color:#8b97a9}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{display:flex;align-items:center;gap:9px;padding:10px 15px;border:0;border-bottom:2px solid transparent;
+  background:none;cursor:pointer;font-family:inherit;color:#5b6a82;text-align:left;border-radius:6px 6px 0 0}
+.tab:hover{background:#f7fafd}
+.tab.is-active{border-bottom-color:var(--c);background:#f7fafd}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:#cfd8e5;flex:0 0 7px}
+.tab.is-active .dot{background:var(--c)}
+.tab-txt{display:flex;flex-direction:column;gap:2px}
+.tab-txt b{font-size:13px;font-weight:500;color:#243044}
+.tab-txt i{font-style:normal;font-size:11px;color:#93a0b2}
+main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth;background:#fff;position:relative}
+.body{flex:1;display:flex;min-height:0}
+.side{flex:0 0 252px;overflow-y:auto;background:#fbfdff;border-right:1px solid #e6ebf2;
+  padding:14px 8px 48px;scrollbar-width:thin}
+.side::-webkit-scrollbar,main::-webkit-scrollbar{width:9px;height:9px}
+.side::-webkit-scrollbar-thumb,main::-webkit-scrollbar-thumb{background:#dde5ef;border-radius:5px}
+.side::-webkit-scrollbar-thumb:hover,main::-webkit-scrollbar-thumb:hover{background:#c8d5e6}
+.side-hd{display:flex;align-items:baseline;justify-content:space-between;
+  padding:0 10px 9px;border-bottom:1px solid #eef2f7;margin-bottom:8px}
+.side-hd b{font-size:11.5px;font-weight:600;color:#5b6a82;letter-spacing:.08em}
+.side-hd span{font-size:11px;color:#a8b4c6;font-variant-numeric:tabular-nums}
+.toc{display:none}
+.toc.is-active{display:block}
+.toc a{display:block;padding:6px 10px 6px 11px;border-left:2px solid transparent;
+  border-radius:0 6px 6px 0;font-size:12.5px;line-height:1.55;color:#4a586e;
+  text-decoration:none;transition:background .12s,color .12s}
+.toc a:hover{background:#f1f6fd;color:#1283ff}
+.toc a.is-cur{background:#eaf3ff;border-left-color:#1283ff;color:#0f6fd7;font-weight:600}
+.doc{display:none;max-width:980px;margin:0 auto;padding:30px 44px 100px}
+.doc.is-active{display:block}
+.doc-head{border-bottom:1px solid #e6ebf2;padding-bottom:16px;margin-bottom:22px}
+.doc-line{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--c);
+  background:#f7fafd;border:1px solid #e8eef6;padding:2px 9px;border-radius:20px;margin-bottom:9px}
+.doc-line .dot{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.doc-head h1{margin:0 0 7px;font-size:21px;font-weight:600}
+.doc-desc{margin:0 0 6px;font-size:13px;color:#4a586e;line-height:1.6}
+.doc-meta{margin:0;font-size:11.5px;color:#93a0b2}
+.jump{width:100%;max-width:440px;margin-top:13px;padding:7px 10px;border:1px solid #dfe6f0;
+  border-radius:7px;font-size:12.5px;font-family:inherit;color:#243044;background:#fff}
+h2{font-size:17.5px;font-weight:600;margin:32px 0 11px;padding-top:15px;border-top:1px solid #eef2f7}
+h2:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+h3{font-size:14.5px;font-weight:600;margin:22px 0 8px}
+h4{font-size:13.5px;font-weight:600;margin:17px 0 6px;color:#33415a}
+p{margin:8px 0;line-height:1.85;color:#2b3648}
+ul,ol{margin:8px 0;padding-left:22px;line-height:1.85}
+li{margin:3px 0}
+strong{font-weight:600;color:#0b1526}
+a{color:#1283ff;text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid #eef2f7;margin:24px 0}
+blockquote{margin:13px 0;padding:9px 14px;background:#f7fafd;border-left:3px solid #cfe1f8;
+  border-radius:0 6px 6px 0;color:#4a586e}
+blockquote p{margin:3px 0;font-size:12.8px;line-height:1.7}
+code{background:#f2f5f9;padding:1.5px 5px;border-radius:4px;font-size:12.4px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d4e89}
+pre{background:#f8fafc;border:1px solid #e8eef6;border-left:3px solid #1283ff;border-radius:6px;
+  padding:12px 15px;overflow-x:auto;margin:13px 0}
+pre code{background:none;padding:0;font-size:12.4px;line-height:1.7;color:#2b3648;white-space:pre}
+.tbl{overflow-x:auto;margin:13px 0;border:1px solid #e6ebf2;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.7px;background:#fff}
+th,td{border-bottom:1px solid #eef2f7;border-right:1px solid #f3f6fa;padding:8px 11px;
+  text-align:left;vertical-align:top;line-height:1.6}
+th{background:#f7fafd;font-weight:600;color:#33415a;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:last-child,th:last-child{border-right:0}
+img{max-width:100%;border-radius:8px}
+.fig{margin:18px 0;border:1px solid #e6ebf2;border-radius:10px;background:#fbfdff;overflow:hidden}
+.fig-hd{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid #eef2f7;background:#fff}
+.fig-hd b{font-size:11.5px;font-weight:600;color:#1283ff;background:#eef5ff;padding:2px 8px;border-radius:5px}
+.fig-hd span{font-size:12.5px;font-weight:500;color:#243044}
+.fig-hd i{font-style:normal;font-size:11px;color:#9aa6b8;margin-left:auto}
+.fig-body{position:relative;overflow:hidden;padding:16px 14px 10px;text-align:center}
+.fig.is-tall .fig-body{max-height:460px}
+.fig.is-tall .fig-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;
+  background:linear-gradient(180deg,rgba(251,253,255,0),#fbfdff);pointer-events:none}
+.fig.is-tall.is-open .fig-body{max-height:none}
+.fig.is-tall.is-open .fig-body::after{display:none}
+.fig-svg svg{width:var(--w,auto);max-width:100%;height:auto;display:block;margin:0 auto}
+.fig-ft{display:flex;align-items:center;gap:8px;padding:8px 13px;border-top:1px solid #eef2f7;background:#fff}
+.fig-size{font-size:11px;color:#b0bccb;font-variant-numeric:tabular-nums}
+.fig-btn{margin-left:auto;border:1px solid #dfe6f0;background:#fff;border-radius:6px;
+  padding:4px 11px;font-size:11.5px;color:#5b6a82;font-family:inherit;cursor:pointer}
+.fig-btn:hover{border-color:#cfe1f8;color:#1283ff;background:#f7fafd}
+.fig-btn+.fig-btn{margin-left:0}
+.zoom{position:fixed;inset:0;z-index:9000;background:#0b1220;display:none}
+.zoom.is-open{display:block}
+.zoom-stage{position:absolute;inset:0;overflow:hidden;cursor:grab}
+.zoom-stage.is-drag{cursor:grabbing}
+.zoom-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.zoom-inner svg{display:block;background:#fff;border-radius:8px}
+.zoom-bar{position:absolute;top:14px;right:16px;display:flex;gap:8px;align-items:center;z-index:2}
+.zoom-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);
+  color:#fff;border-radius:6px;padding:5px 11px;font-size:12px;font-family:inherit;cursor:pointer}
+.zoom-bar button:hover{background:rgba(255,255,255,.2)}
+.zoom-tip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(255,255,255,.45);font-size:11.5px}
+.top{position:fixed;right:26px;bottom:22px;width:36px;height:36px;border-radius:50%;
+  border:1px solid #dfe6f0;background:#fff;color:#5b6a82;cursor:pointer;display:none;
+  place-items:center;font-size:14px;box-shadow:0 2px 10px rgba(15,23,42,.09)}
+.top.show{display:grid}
+@media (max-width:900px){
+  .side{display:none}
+  .doc{padding:24px 20px 80px}
+}
+@media print{
+  header,.top,.side,.fig-ft,.zoom{display:none!important}
+  .doc{display:block!important;max-width:none;padding:0}
+  main{overflow:visible}
+  .fig{break-inside:avoid;page-break-inside:avoid}
+  .fig.is-tall .fig-body{max-height:none}
+  .fig-body::after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hd"><h2>需求文档</h2><p>两条业务线，各一份　·　共 5 张流程图　·　与左侧原型对照阅读</p></div>
+    <div class="tabs"><button class="tab is-active" data-i="0" style="--c:#1283ff"><span class="dot"></span><span class="tab-txt"><b>能源托管</b><i>方案管理与收资管理</i></span></button><button class="tab" data-i="1" style="--c:#0e9f6e"><span class="dot"></span><span class="tab-txt"><b>光储测算</b><i>光伏配置储能功能需求</i></span></button></div>
+  </header>
+  <div class="body">
+    <aside class="side"><div class="side-hd"><b>目录</b><span>21 节</span></div><nav class="toc is-active" data-i="0"><a href="#d0-_2" data-t="d0-_2">版本记录</a><a href="#d0-1" data-t="d0-1">1. 版本目标与适用范围</a><a href="#d0-2" data-t="d0-2">2. 本次修改概览</a><a href="#d0-3" data-t="d0-3">3. 新建收资新增字段</a><a href="#d0-4" data-t="d0-4">4. 收资会话提取字段区</a><a href="#d0-5" data-t="d0-5">5. 状态与只读规则</a><a href="#d0-1_1" data-t="d0-1_1">1. 版本边界</a><a href="#d0-2-web" data-t="d0-2-web">2. Web 新增收资与小程序草稿编辑</a><a href="#d0-3_1" data-t="d0-3_1">3. 小程序拍摄完成与自动同步</a><a href="#d0-4-ocr" data-t="d0-4-ocr">4. OCR 回填与数据来源</a><a href="#d0-5_1" data-t="d0-5_1">5. 验收标准</a><a href="#d0-6" data-t="d0-6">6. 原型复现路径</a><a href="#d0-7-2026-08-31" data-t="d0-7-2026-08-31">7. 建筑信息导入与冲突确认（2026-08-31 补充）</a><a href="#d0-8" data-t="d0-8">8. 用电负荷文件上传（非必填）</a><a href="#d0-_3" data-t="d0-_3">干系人</a><a href="#d0-1_2" data-t="d0-1_2">1. 背景介绍</a><a href="#d0-2_1" data-t="d0-2_1">2. 产品概述</a><a href="#d0-3_2" data-t="d0-3_2">3. 全局工作流</a><a href="#d0-4_1" data-t="d0-4_1">4. 需求说明</a><a href="#d0-5-openclaw" data-t="d0-5-openclaw">5. OpenClaw 长任务与会话输出</a><a href="#d0-_5" data-t="d0-_5">相关文件</a></nav><nav class="toc" data-i="1"><a href="#d1-1" data-t="d1-1">1. 需求背景</a><a href="#d1-2" data-t="d1-2">2. 产品目标</a><a href="#d1-3" data-t="d1-3">3. 功能范围</a><a href="#d1-4" data-t="d1-4">4. 总体业务流程</a><a href="#d1-5" data-t="d1-5">5. 项目信息录入</a><a href="#d1-6" data-t="d1-6">6. 曲线分析</a><a href="#d1-7" data-t="d1-7">7. 储能推荐</a><a href="#d1-8" data-t="d1-8">8. 分析结果可视化</a><a href="#d1-9" data-t="d1-9">9. 储能设备库</a><a href="#d1-10" data-t="d1-10">10. 成本及年度收益测算</a><a href="#d1-11" data-t="d1-11">11. 多变压器场景</a><a href="#d1-12-mvp" data-t="d1-12-mvp">12. MVP 范围建议</a><a href="#d1-13" data-t="d1-13">13. 产品闭环</a><a href="#d1-14" data-t="d1-14">14. 验收标准</a></nav></aside>
+    <main><section class="doc is-active" id="doc-0"><div class="doc-head"><div class="doc-line" style="--c:#1283ff"><span class="dot"></span>能源托管</div><h1>方案管理与收资管理</h1><p class="doc-desc">收资任务、资料核验、方案生成与交付物管理</p><p class="doc-meta">99 KB　21 节　约 26,653 字　2 张流程图</p></div><h2 id="d0-_2">版本记录</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>日期</th>
+<th>状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1.5</td>
+<td>2026-09-08</td>
+<td>当前版本</td>
+<td>新建收资增加项目类型、改造范围；调整收资会话提取字段、编辑、联动及异常处理；方案管理新增页移除方案参数区</td>
+</tr>
+<tr>
+<td>V1.4</td>
+<td>2026-08-10（2026-08-31 补充）</td>
+<td>上一版本</td>
+<td>Web 新增收资固定采用文件上传；小程序拍摄完成后自动同步草稿，支持 Web 字段化检查和补充、OCR 与附件来源追溯；补充建筑信息导入、部分回填和统一冲突确认</td>
+</tr>
+<tr>
+<td>V1.3</td>
+<td>2026-08-10</td>
+<td>历史版本</td>
+<td>方案管理取消会话界面和升级功能，拆分继续生成页与只读方案详情页，调整方案状态和列表操作</td>
+</tr>
+<tr>
+<td>V1.2</td>
+<td>2026-08-06</td>
+<td>历史版本</td>
+<td>新增收资与方案双会话；AI 过程改为会话内实时输出，取消独立 loading 页面；收资由用户确认完成并锁定</td>
+</tr>
+<tr>
+<td>V1.1</td>
+<td>2026-07-06</td>
+<td>历史版本</td>
+<td>新增 OpenClaw 长任务状态管理、中断与超时处理、节水器具配置优化和测算表数量配置备注</td>
+</tr>
+<tr>
+<td>V1.0</td>
+<td>2026-06-22</td>
+<td>首次正式版本</td>
+<td>方案管理与收资管理基础流程、列表、详情、升级、AI loading 与待确认事项</td>
+</tr>
+</tbody>
+</table></div>
+<p>版本说明：</p>
+<ol>
+<li>
+<p>当前版本为 V1.5，版本记录按从新到旧排列；当前版本需求前置，历史版本需求保留在后文。</p>
+</li>
+<li>
+<p>V1.5 描述新建收资的项目类型、改造范围、收资会话提取字段区，以及方案管理新增页的新增或修改需求。方案名称、附件上传、草稿、提交、会话记录和小程序同步编辑等已有能力继续沿用前序版本。</p>
+</li>
+<li>
+<p>V1.4 描述 Web 文件上传新增、小程序草稿自动同步与字段化补充的新增或修改需求；未提及的能力继续沿用历史版本，方案管理继续沿用 V1.3 规则。</p>
+</li>
+<li>
+<p>2026-08-31 补充的建筑信息导入需求归入 V1.4 第 8 节；此前编辑时使用的“V1.5”标记并非正式版本，本次 V1.5 与其明确区分。</p>
+</li>
+<li>
+<p>历史章节保留原有 V1.0–V1.3 合并正文，不将其拆写为未经核实的逐版快照；历史版本之间已被后续版本替代的规则不作为当前实现依据，同一事项以较新版本为准。</p>
+</li>
+</ol>
+<h1 id="v15">V1.5 新建收资、收资会话及方案新增页调整</h1>
+<h2 id="d0-1">1. 版本目标与适用范围</h2>
+<p>本版本适用于 Web 端「收资管理」的新增收资页面及「收资校验会话」右侧提取字段区，以及「方案管理」的新增方案页面。新增收资增加项目类型和改造范围；收资会话增加按改造范围展示的条件板块、字段行内编辑、缺失与冲突处理及相关联动；新增方案页移除方案参数区。</p>
+<p>本版本不重复描述既有的方案名称、资料上传、草稿、提交、会话记录、附件或小程序同步编辑能力；该等功能继续沿用 V1.4 及历史版本需求。</p>
+<h2 id="d0-2">2. 本次修改概览</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>功能板块</th>
+<th>本次修改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新建收资</td>
+<td>增加必填的项目类型和改造范围，并将选择结果带入收资会话提取字段区。</td>
+</tr>
+<tr>
+<td>提取字段区</td>
+<td>固定展示项目基础、用能人数、建筑信息、用电信息；按改造范围展示条件板块。</td>
+</tr>
+<tr>
+<td>字段处理</td>
+<td>支持会话解析和直接录入两条写入路径；行内编辑、明细新增/编辑/删除和冲突最终值确认后重新校验。</td>
+</tr>
+<tr>
+<td>异常状态</td>
+<td>仅保留缺失、冲突两种待处理状态；</td>
+</tr>
+<tr>
+<td>方案管理新增页</td>
+<td>移除整个「方案参数」区，不展示「是否建设光伏」「容量来源」或「光伏装机容量」输入项。创建页仅保留关联收资、自动带出的方案名称和方案类型；光伏相关方案内容以关联收资为准，由后续分析自动生成。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d0-3">3. 新建收资新增字段</h2>
+<h3 id="31">3.1 项目类型</h3>
+<p>项目类型为必填单选项，选项为「党政机关」「教育机构」「医院」，原型默认选择「党政机关」。该值作为收资记录的项目类型保存，并决定「用能人数」板块的人员分类；收资会话不重复展示或编辑该字段：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>项目类型</th>
+<th>用能人数分类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>党政机关</td>
+<td>在编人员、长期聘（借）人员、工勤及保障人员、外来人员</td>
+</tr>
+<tr>
+<td>教育机构</td>
+<td>在编教职工、工勤及保障人员、注册学生、外来人员</td>
+</tr>
+<tr>
+<td>医院</td>
+<td>在编职工、工勤及保障人员、学生、门诊、住院</td>
+</tr>
+</tbody>
+</table></div>
+<p>项目类型变更时，提取字段区切换至对应人员分类，清空原类型下不再适用的人员数据，并按小程序快速评估版的人员折算规则重新计算用能人数。</p>
+<p>用能人数复用小程序快速评估版口径：<code>折算用能人数 = Σ（人员数量 × 计日系数）</code>，全年固定按 365 天计算，各分类折算值求和后四舍五入为整数。计日系数如下：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>项目类型</th>
+<th>人员分类及计日系数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>党政机关</td>
+<td>在编人员、长期聘（借）人员、工勤、保障人员均为 <code>1</code>；外来人员为 <code>1/365</code>。</td>
+</tr>
+<tr>
+<td>教育机构</td>
+<td>在编教职工为 <code>200/365</code>；工勤、保障人员为 <code>350/365</code>；注册学生为 <code>270/365</code>；外来人员为 <code>1/365</code>。</td>
+</tr>
+<tr>
+<td>医院</td>
+<td>在编职工、工勤、保障人员、住院均为 <code>1</code>；学生为 <code>300/365</code>；门诊为 <code>1/365</code>。</td>
+</tr>
+</tbody>
+</table></div>
+<p>若仅能获取总人数、未取得任何人员分类明细，允许仅填写总人数并通过该板块校验；系统按 <code>1:1</code> 人数系数计算折算用能人数，并提示用户该简化口径。补充任一人员分类后，系统改按对应分类的计日系数重新折算。</p>
+<h3 id="32">3.2 改造范围</h3>
+<p>改造范围为必填多选项，至少选择一项。选项为「配电」「水管网」「空调」「照明」「末端用水装备」「光伏」。选项决定收资会话提取字段区的条件展示板块和完整性校验范围；选择多个范围时，对应板块同时展示并参与校验。</p>
+<p>「末端用水装备」依赖「水管网」：未选择水管网时，末端用水装备置灰且不可勾选；取消水管网时，系统自动取消已选的末端用水装备。只有选择水管网后，才可勾选末端用水装备。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>改造范围</th>
+<th>条件展示板块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配电</td>
+<td>配电系统</td>
+</tr>
+<tr>
+<td>水管网</td>
+<td>用水信息、水管网</td>
+</tr>
+<tr>
+<td>空调</td>
+<td>空调系统</td>
+</tr>
+<tr>
+<td>照明</td>
+<td>照明系统</td>
+</tr>
+<tr>
+<td>末端用水装备</td>
+<td>末端用水装置</td>
+</tr>
+<tr>
+<td>光伏</td>
+<td>光伏系统</td>
+</tr>
+</tbody>
+</table></div>
+<p>未选择的系统不参与完整性校验。</p>
+<h2 id="d0-4">4. 收资会话提取字段区</h2>
+<p>提取字段区用于展示结构化收资数据、缺失/冲突数量和提交操作。字段支持行内编辑；表格明细支持新增、编辑、删除；冲突字段支持填写最终值。用户点击提交后，则收资完成。</p>
+<h3 id="41">4.1 固定基础板块</h3>
+<p>提取字段区固定展示以下四个基础板块：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>板块</th>
+<th>字段及联动规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目基础</td>
+<td>展示项目所在省、市及总表配置中的国网进线数量（路）。省市使用联动选择；国网进线数量始终必填，不受是否选择「配电」改造范围影响。项目名称或客户名称由页面标题表达，不在本板块重复展示；项目类型已在新建收资时选择，因此不在会话中重复展示或编辑；光伏状态及光伏装机容量也不在本板块展示。</td>
+</tr>
+<tr>
+<td>用能人数</td>
+<td>根据新建收资时已选的项目类型展示对应人员分类、原始人数、计日系数及折算用能人数，具体分类、折算规则和切换规则见 3.1。人员分类中至少填写一种人数即可通过必填校验，其他分类为选填；若仅有总人数且无分类明细，总人数按 <code>1:1</code> 系数折算并可通过校验，页面提示该简化口径。</td>
+</tr>
+<tr>
+<td>建筑信息</td>
+<td>展示建筑名称、建筑面积、建筑层数明细，支持新增、编辑和删除。有效建筑明细行数自动汇总为楼幢数，楼幢数不可手工修改。</td>
+</tr>
+<tr>
+<td>用电/用水信息</td>
+<td>1.展示年基准电/水量、年基准电/水费、综合电/水价；</td>
+</tr>
+<tr>
+<td>2.每个年月的用电/水量、电/水费。月度明细的年月、用电量和电费均可编辑、新增和删除； 3.用电与用水必须选择相同的基准年或计算方式（平均值、近 12 个月）；</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42">4.2 条件展示板块</h3>
+<p>条件板块仅在新建收资选择对应改造范围时展示，并参与完整性校验：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>改造范围</th>
+<th>提取字段板块</th>
+<th>字段及联动规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配电</td>
+<td>配电系统</td>
+<td>展示变压器数量、柜型及对应柜数量。国网进线数量在固定的「总表配置」中统一维护，不在本板块重复展示。选择抽屉柜时展示抽屉柜数量；选择断路器时展示断路器数量。</td>
+</tr>
+<tr>
+<td>水管网</td>
+<td>用水信息</td>
+<td>展示联动基准年、基准用水量、年基准水费、综合水价及连续 12 个月用水量、水费。用电与用水必须选择相同的基准年或计算方式（平均值、近 12 个月）；任一侧不满足所选口径的完整月度数据条件时，在该侧标记缺失，汇总值不可手工修改。</td>
+</tr>
+<tr>
+<td>水管网</td>
+<td>水管网</td>
+<td>紧接在「配电系统」板块下方展示。字段为「市政进水口」和「区域节点」，均提取数量并以“个”为单位；</td>
+</tr>
+<tr>
+<td>空调</td>
+<td>空调系统</td>
+<td>展示已识别的空调类型及对应提取字段，支持水冷中央空调、风冷中央空调、VRF 多联机、壁挂机、柜机、风管机、空气源热泵和锅炉。各设备字段按数量维护；空气源热泵、锅炉的热循环泵控制柜和热循环泵配电柜单位统一为“个”。</td>
+</tr>
+<tr>
+<td>照明</td>
+<td>照明系统</td>
+<td>展示灯具类型、尺寸/型号、功率、数量、年运行天数、日运行小时和同时使用系数。</td>
+</tr>
+<tr>
+<td>末端用水装备</td>
+<td>末端用水装置</td>
+<td>展示器具类型和数量，均支持行内修改；</td>
+</tr>
+<tr>
+<td>光伏</td>
+<td>光伏系统</td>
+<td>展示资料解析摘要；光伏容量不在项目基础板块重复展示。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="43">4.3 缺失、冲突与重新校验</h3>
+<ol>
+<li>
+<p>提取字段区仅保留「缺失」「冲突」两种待处理状态，分别在顶部数量、所属板块和具体字段行中展示；板块展开/收起使用右侧菜单同款的箭头式控件，不使用文字按钮。提取字段区整体收起后，参照左侧菜单的折叠形态在页面右侧保留窄栏，并将展开入口固定在窄栏顶部，确保可再次打开且不遮挡会话内容。</p>
+</li>
+<li>
+<p>缺失字段显示待补充状态；填写并保存有效值后清除对应缺失项并重新校验。</p>
+</li>
+<li>
+<p>冲突字段展示候选值、冲突原因和最终值输入；保存最终值后清除对应冲突项并重新校验。</p>
+</li>
+<li>
+<p>字段编辑、明细新增/编辑/删除或冲突处理均更新当前收资的结构化数据和校验结果，不影响其他收资记录。</p>
+</li>
+<li>
+<p>会话解析先生成候选变更。空字段补充或同值更新不产生覆盖确认；同一字段存在直接录入值且会话值不一致时，进入本次会话待确认冲突集。月度明细按年月匹配，建筑等明细按业务主键匹配；同一行同一字段不同才视为冲突，无稳定业务主键的明细作为新增处理。</p>
+</li>
+<li>
+<p>待确认冲突以一次会话解析批次为单位弹窗展示，仅列出冲突字段、直接录入值和会话解析值。用户统一选择「以会话解析为主」或「保留直接录入」：前者以会话值覆盖全部冲突项，后者保留全部冲突项的直接录入值；两种选择均写入本次会话中不冲突的新增或补充值。取消则不写入本次候选变更。<br />
+原型查看路径：点击“继续会话按钮”，输“国网进线数量：3”，发送后会出现覆盖提示弹窗；</p>
+</li>
+</ol>
+<h2 id="d0-5">5. 状态与只读规则</h2>
+<ol>
+<li>
+<p>收资信息缺失或存在冲突时，收资状态保持「会话中」。</p>
+</li>
+<li>
+<p>全部必填字段完整且不存在冲突后，收资进入「待完成」。</p>
+</li>
+<li>
+<p>提交后进入「已完成」。点击提交按钮需要校验否有冲突值和缺失值；</p>
+</li>
+<li>
+<p>完成收资后，提取字段区转为只读，不能继续编辑字段、增删明细或处理冲突。</p>
+</li>
+</ol>
+<h1 id="v14-web">V1.4 Web 文件上传新增与小程序草稿自动同步</h1>
+<h2 id="d0-1_1">1. 版本边界</h2>
+<p>● 本章在 V1.3 基础上新增收资管理能力，不改写 V1.3 的方案管理流程、状态、继续生成页和详情页规则。 ● 文件上传模式、收资会话和收资升级能力保持不变；字段化草稿只有在 Web 用户主动提交且必填字段校验通过后才进入现有收资会话和 AI 完整性校验。</p>
+<h2 id="d0-2-web">2. Web 新增收资与小程序草稿编辑</h2>
+<ol>
+<li>
+<p>Web 字段化页面仅用于编辑小程序自动同步形成的草稿，不作为 Web 新增收资入口。</p>
+</li>
+<li>
+<p>小程序快速评估草稿包含项目基础信息、用能人数、建筑信息、用电信息和用水信息；精准测算草稿另行展示小程序所选专业系统，包括配电、给水、末端用水装置、中央空调、其他空调和照明。Web 收资页不展示开水器和光伏模块。</p>
+</li>
+<li>
+<p>小程序草稿编辑页使用系统 Tab、结构化字段、多条记录和设备卡片；用电、用水模块支持 Excel、PDF 等非影像能耗文件识别回填；附件统一在附件管理区查看。</p>
+</li>
+<li>
+<p>中央空调按“空调场站名称 → 当前场站空调类型 → 设备信息 Tab”的顺序展示。每个空调场站独立保存空调类型；切换场站时回显对应类型，切换类型时动态调整下方可填写的设备 Tab。</p>
+</li>
+<li>
+<p>Web 系统 Tab 层级同时支持「新增系统」和「删除系统」。点击「新增系统」后弹窗展示全部可用系统并采用复选框多选；当前已添加系统保持勾选且禁用，不允许取消，未添加系统可一次勾选多个。确认后批量新增并切换到本次新增的第一个系统录入页；至少保留一个系统。候选系统中不包含开水器和光伏。「删除系统」不是真实的删除，是隐藏，当用户再次新增之前删除的系统会回显以前填写过的字段。</p>
+</li>
+</ol>
+<h3 id="21-web">2.1 Web 字段与展示规则</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>Web 端规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用</td>
+<td>系统 Tab 必须基础信息部分必须完整展示，基础信息包括：项目基础信息、用能人数、建筑信息、用电信息、用水信息和配电；而其余部分按照小程序创建了哪些模块自动同步；系统 Tab 支持新增和删除；所有具有明确计量单位的字段，必须在字段名称中以全角括号标注单位，如“输入功率（kW）”“额定流量（m³/h）”“数量（台）”；输入值仅保存数值，不重复拼接单位。</td>
+</tr>
+<tr>
+<td>建筑信息</td>
+<td>支持导入表格对应内容并部分回填；已有值冲突时统一选择以录入或导入为主，详见本版本第 8 节。</td>
+</tr>
+<tr>
+<td>用电/用水</td>
+<td>每个模块只保留一个「能耗识别」入口，统一支持 Excel、Word、PDF 和图片；识别结果可回填月度数据。另设「留档信息」区用于保存账单、凭证等原始资料，留档文件不参与能耗识别和数据覆盖。</td>
+</tr>
+<tr>
+<td>用电负荷文件</td>
+<td>仅用电信息新增独立的非必填上传项，接收国网导出的 15 分钟负荷 Excel（.xls、.xlsx），不覆盖月度电量或电费；详见本版本第 9 节。</td>
+</tr>
+<tr>
+<td>配电</td>
+<td>配电柜数量从小程序同步，Web 只展示「配电柜数量」，不生成「配电柜 1/2/3」设备卡；断路器字段固定为型号、额定电流（A），不录入名称；「电缆线径」输入提示为“填写线缆线径”。互感器支持新增和删除多条互感器规格/数量记录。小程序附件必须按配电柜、配电箱和变压器及其设备编号一一归属，不得将变压器照片错配给配电柜或配电箱。</td>
+</tr>
+<tr>
+<td>给水</td>
+<td>改造范围使用统一的卡片式多选样式；水表识别字段、字段名称及设备归属必须与小程序保持一致。</td>
+</tr>
+<tr>
+<td>末端用水装置</td>
+<td>原「节水器具」模块统一更名为「末端用水装置」；</td>
+</tr>
+<tr>
+<td>中央空调—系统实例</td>
+<td>小程序与 Web 均以「一套空调系统一个实例」处理，风冷空调和水冷空调均可创建多套；小程序同步到 Web 后，系统数量、名称、类型及设备归属必须一一对应。小程序回填实例的空调类型为固定值，Web 只读展示且不可修改。点击「新增中央空调」弹出新增方式选择：①「普通新增」，创建空白 Web 实例，不继承当前类型，必须选择风冷或水冷且后续可修改；②「恢复小程序收资」，仅当当前记录存在被 Web 删除的小程序中央空调时展示，可从已删除列表恢复。恢复实例继续保留原名称、类型和小程序来源，类型不可修改。已删除的小程序实例列表随草稿或提交数据保存，重新进入后仍可恢复。</td>
+</tr>
+<tr>
+<td>中央空调—主机</td>
+<td>录入项包含主机编号、型号、类型、制冷量、输入功率、电源参数、制造厂商、出厂编号、开机天数（天/年）、运行小时数（小时/天）、负载率（%）及其他运行判断字段；型号、类型、输入功率、制造厂商、开机天数、运行小时数、负载率必填。Web 编辑区不展示主机铭牌照片/铭牌信息录入块；主机信息始终展开，不显示展开/收起按钮。</td>
+</tr>
+<tr>
+<td>中央空调—冷冻泵/冷却泵</td>
+<td>新增泵型号、额定流量、扬程、功率、转速、制造厂家、出厂编号；额定流量、扬程、功率必填；泵信息始终展开，不显示展开/收起按钮。</td>
+</tr>
+<tr>
+<td>中央空调—冷却塔</td>
+<td>冷却塔信息始终展开，不显示展开/收起按钮。冷却塔内的风机采用与用电、用水能耗信息一致的表格增删交互，表格列为“风机功率（kW）、风机数量（台）、操作”；点击「新增风机」新增一行可编辑记录，多行时支持逐行删除，不使用嵌套设备卡。</td>
+</tr>
+<tr>
+<td>中央空调—阀门</td>
+<td>冷冻阀门和冷却阀门均增加「公称直径（DN）」且为必填项。</td>
+</tr>
+<tr>
+<td>其他空调—多联机</td>
+<td>去除“系统信息”和多联机最外层冗余卡片；模块顺序固定为“空调外机 → 室内机组合 → 动力柜 → 参数概览”，室内机组合紧接空调外机展示，参数概览放在当前多联机内容最下方。参数概览始终展开，不显示展开/收起按钮；制冷出风温度、制冷室内要求、制热出风温度、制热室内要求四个输入框在同一行展示。空调外机、动力柜使用可增删的横向列表，每条记录的全部字段在同一行展示；动力柜列表不设置照片录入列。空调外机字段为名称、型号、额定电流、额定功率、开机天数、每天运行小时数、运行负载率，其中型号、额定电流、额定功率必填。室内机组合字段为组合数量、对应外机；对应外机支持多选，可创建多组组合。</td>
+</tr>
+<tr>
+<td>其他空调—壁挂/柜机</td>
+<td>两类采用相同交互，不使用“壁挂空调 1 / 柜机空调 1”等最外层实例卡片。每台（类）空调信息与其分布为一组，以同一列表行展示“电源情况、品牌、层（区）、数量、操作”。分别提供「新增壁挂空调」「新增柜机空调」按钮；点击新增时新增完整一组，删除时整组删除，不得将空调基础信息与分布拆成两个独立列表或分别新增。</td>
+</tr>
+<tr>
+<td>其他空调—精密空调</td>
+<td>从 Web 其他空调 Tab、字段和新增入口中删除。</td>
+</tr>
+<tr>
+<td>照明</td>
+<td>去除「控制系统」整个录入模块；项目现状、灯具明细、室外路灯和配电箱等全部录入内容始终展开，不显示展开/收起按钮。</td>
+</tr>
+<tr>
+<td>照明—室内灯具</td>
+<td>删除能耗信息。高效灯具情况选择“已使用高效灯具”时隐藏灯具明细和新增灯具按钮，不校验灯具明细；选择“未使用高效灯具”或“部分已更换”时展示灯具明细。灯具型号、功率、总数量、常开数量、小时/天、开启天数为必填；“区域”为非必填，并放在“现有照度（lx）”之后。选择“部分已更换”时，下方灯具明细仅录入尚未更换为高效灯具的原有灯具信息，已更换的高效灯具无需重复录入。</td>
+</tr>
+<tr>
+<td>Web 系统范围</td>
+<td>删除开水器和光伏两个收资模块，不展示对应系统 Tab、字段录入区、附件管理区，也不作为「新增系统」候选项。</td>
+</tr>
+<tr>
+<td>附件管理</td>
+<td>各保留系统仅展示归属当前系统的小程序同步附件；当前系统无附件时保留附件管理区并显示「暂无同步附件」。照明保留附件管理。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d0-3_1">3. 小程序拍摄完成与自动同步</h2>
+<ol>
+<li>
+<p>“拍摄完成”指小程序用户完成当前收资任务的拍摄和保存，不代表业务收资完成。</p>
+</li>
+<li>
+<p>拍摄完成后小程序自动发起同步，不要求 Web 用户点击同步。同步内容包含： ○ 小程序手工填写的结构化字段； ○ 图片识别得到的文本字段； ○ 原始图片、其他附件，以及附件所属系统和设备记录； ○ 收资类型、所选系统、拍摄完成时间和小程序操作人。</p>
+</li>
+<li>
+<p>小程序自行创建且 Web 不存在对应任务时，自动创建一条记录；同一任务不得重复创建。</p>
+</li>
+<li>
+<p>每次同步成功后 Web 状态统一为「草稿」，数据来源为「小程序」，操作列显示「编辑」，不显示「继续会话」。自动同步不提交收资、不创建收资会话、不触发 AI 完整性校验。</p>
+</li>
+<li>
+<p>已由 Web 提交并进入「会话中 / 待完成 / 已完成」的记录。</p>
+</li>
+</ol>
+<h2 id="d0-4-ocr">4. OCR 回填与数据来源</h2>
+<ol>
+<li>
+<p>OCR 文本按“收资任务—系统—设备记录—字段编码”映射到 Web 字段。</p>
+</li>
+<li>
+<p>典型映射包括：变压器铭牌回填编号、型号、容量、电压、状态和位置；水表回填结构、连接方式、口径、量程、品牌和型号；中央空调水泵 / 冷却塔回填编号和位置；其他空调回填名称、类型、位置及室内机数量；逆变器回填单机容量和光伏总容量。</p>
+</li>
+<li>
+<p>OCR 回填字段在草稿状态允许 Web 用户继续编辑。存在识别数据时，录入页顶部固定提示「部分自动填充数据来源为小程序」。</p>
+</li>
+<li>
+<p>收资列表“数据来源”显示「小程序」；原始影像在附件管理中展示并标记来源、所属系统和设备记录。</p>
+</li>
+</ol>
+<h2 id="d0-5_1">5. 验收标准</h2>
+<p>● Web 新增快速评估或精准测算后直接进入文件上传页面，全流程不出现「录入 / 文件上传」方式选择弹窗。 ● 小程序同步草稿通过列表「编辑」进入字段化页面；页面不存在图片拍摄或图片上传字段，非影像能耗文件与统一附件管理正常可用。 ● 小程序完成拍摄后无需 Web 操作即可创建或更新同一草稿；列表显示状态「草稿」、来源「小程序」和操作「编辑」。 ● OCR 文本准确回填到所属系统和设备字段，页面显示来源提示，原始影像保留系统、设备及小程序来源信息。 ● 中央空调主机、冷冻泵/冷却泵、冷冻阀门/冷却阀门及多联机空调的新增字段、必填标记和提交校验与 6.2.1 一致。 ● 所有带展开/收起能力的内容默认收起，展开或再次收起不影响已填数据；多联机参数概览始终展开且位于当前多联机内容最下方，四个输入框同一行展示；冷冻阀门不出现收起按钮。 ● 点击中央空调、其他空调等模块的新增按钮后，页面立即增加一条可编辑记录，重新渲染后数据不丢失。 ● 用电和用水分别只有一个能耗识别入口，Excel、Word、PDF 和图片均可选择；留档信息可单独上传，且不触发月度数据覆盖。 ● 点击系统 Tab 的「新增系统」后展示全部可用系统；已添加系统勾选且禁用，未添加系统支持一次多选。确认后所选系统全部新增，Tab、字段区及附件管理的当前系统保持一致；弹窗中不存在开水器和光伏。 ● 小程序可分别创建多套风冷和水冷中央空调；同步至 Web 后数量和类型一一对应且类型不可修改；Web 新增中央空调初始类型为空，未选类型时不能继续填写设备信息，选择后可再次修改。 ● 保存草稿或提交后重新进入编辑页，小程序同步实例仍为只读类型，Web 新增实例仍显示已保存类型并保持可编辑，来源不得混淆。 ● 其他空调仅展示多联机、壁挂、柜机三个 Tab；壁挂和柜机不出现最外层实例卡，点击新增后一次增加包含空调信息和分布信息的完整一组，删除时整组删除。 ● 照明不展示能耗信息；选择“已使用高效灯具”时不展示或校验灯具明细，选择另外两种状态时恢复灯具明细，且「常开数量」「小时/天」「开启天数」任一为空不得通过提交校验；区域不显示必填标识并位于现有照度之后。选择“部分已更换”时，页面明确说明下方只录入未更换高效灯具的灯具信息。 ● 多联机不展示“系统信息”和最外层冗余卡片；空调外机、动力柜点击新增后各增加一行，室内机组合可创建多组且每组可关联多个外机。 ● 草稿只有经 Web 用户提交后才创建收资会话并执行 AI 校验；已提交记录不会被迟到同步覆盖。 ● 文件上传模式、收资会话、收资升级及方案管理 V1.3 流程不受影响。</p>
+<h2 id="d0-6">6. 原型复现路径</h2>
+<p>● Web 新增收资：Web 端「方案专家」→「收资管理」→「新增收资」→ 选择类型 → 直接进入文件上传页面。 ● 字段化草稿编辑：「收资管理」→ 找到来源为「小程序」、状态为「草稿」的记录 →「编辑」。 ● 小程序自动同步：左侧「小程序演示」→ 连续完成拍摄，或点击「完成本次拍摄并自动同步」→ 返回「收资管理」查看小程序来源草稿 →「编辑」。</p>
+<h2 id="d0-7-2026-08-31">7. 建筑信息导入与冲突确认（2026-08-31 补充）</h2>
+<h3 id="71">7.1 入口与适用范围</h3>
+<ul>
+<li>
+<p>快速评估、精准测算的字段化草稿编辑页，在「建筑信息」表格上方提供「导入建筑信息」。适用于小程序同步后的 Web 草稿补充；不调整 Web 新增收资默认文件上传流程。</p>
+</li>
+<li>
+<p>支持 Excel、Word、PDF 和图片中的表格内容；原型以明确标注的示例识别场景演示，不读取真实文件、不接入解析服务。</p>
+</li>
+<li>
+<p>已完成收资和方案详情仍只读，方案管理通过已完成收资读取数据，不新增直接修改收资数据的入口。不修改小程序或能耗导入规则。</p>
+</li>
+</ul>
+<h3 id="72">7.2 提取与回填规则</h3>
+<ul>
+<li>
+<p>对应建筑物名称、建筑面积（m²）、楼层数（层）、光伏可用面积（m²）、建造时间、每日开放时间六项字段提取。建筑物名称即建筑主体名称，必须存在且唯一；其他字段不要求齐全。</p>
+</li>
+<li>
+<p>已识别的有效内容回填空字段；未识别、空白或无效值不覆盖现有内容，原字段为空则继续留空。建筑面积应大于零、楼层数应为正整数、光伏可用面积可为零；建造时间采用四位年份，开放时间采用 hh:mm-hh:mm 或「全天」。数值去除千位分隔符后比较。</p>
+</li>
+<li>
+<p>导入前先校验建筑主体：未识别到任何建筑主体，或任一非空资料行缺少建筑主体名称时，整次导入失败，统一使用失败弹窗，原因显示“建筑名称缺失”，说明“未识别到建筑主体，或部分建筑未填写名称。请补充建筑名称后重新导入。”全空行忽略；不得跳过缺名的非空行后部分导入。</p>
+</li>
+<li>
+<p>建筑主体名称去除首尾空格后必须唯一。导入资料内或当前表格内存在多个同名建筑主体时，整次导入失败，提示“导入失败：有多个相同的建筑主体名称”，并列出重复名称，要求修正后重新导入；不再提供归属选择或作为新建筑继续添加的选项。</p>
+</li>
+<li>
+<p>主体校验通过后，按名称匹配已有建筑；导入资料和当前表格各存在一个同名主体时视为同一建筑，仍按字段补填和冲突确认规则处理，不算重复主体。新建筑追加，可复用全空行，不按行号覆盖已有建筑。</p>
+</li>
+<li>
+<p>除建筑主体名称外，导入允许其他字段缺项，但不改变原有提交收资必填项、完整性及业务校验要求；导入成功不等于收资校验通过。</p>
+</li>
+</ul>
+<h3 id="73">7.3 冲突确认</h3>
+<ul>
+<li>
+<p>同一建筑同一字段已有非空值，且与有效导入值不同，才视为冲突；值相同不弹出冲突提示。</p>
+</li>
+<li>
+<p>冲突弹窗逐行展示建筑名称、字段、当前录入值、导入值。本次冲突统一选择「保留已录入值」或「用导入值覆盖」，不提供逐项选择。</p>
+</li>
+<li>
+<p>保留已录入值：保留全部冲突字段的当前值，同时补填空字段及追加新建筑。用导入值覆盖：替换冲突字段，同时补填空字段及追加新建筑。未识别内容均不清空已有值。</p>
+</li>
+<li>
+<p>确认前暂存本次全部结果，取消或关闭弹窗则不修改任何表格数据；主体校验失败时不进入冲突确认，也不回填任何字段。</p>
+</li>
+<li>
+<p>结果提示新增建筑数、补填字段数及冲突处理数量；无有效识别结果或解析失败时说明原数据未修改，并提示重新导入。</p>
+</li>
+</ul>
+<h3 id="74">7.4 数据保留与验收</h3>
+<ul>
+<li>
+<p>导入及手动修改的数据按当前收资记录隔离；切换模块、增删建筑、保存草稿再进入时保留，提交时携带至当前收资记录，只读详情展示保存结果。</p>
+</li>
+<li>
+<p>原型沿用页面内存数据方式，页面刷新后不承诺持久保留；真实系统应随草稿持久化保存。无新增后端 API 实现。</p>
+</li>
+<li>
+<p>验收场景：空表部分导入；多建筑追加；已有字段补空；同值重复导入无冲突；多个冲突分别选择两种优先策略；取消不修改；无建筑主体导入失败；部分非空资料行缺少主体名称时整次失败；导入资料内或当前表格内重名失败并列出重复名称；跨表唯一同名正常匹配；无效字段跳过；无有效内容及解析失败。</p>
+</li>
+<li>
+<p>数据验收：回填后手动修改、切换模块、增删行、保存草稿再编辑、切换其他记录，确认结果保留且不串数据；只读页无导入入口。</p>
+</li>
+</ul>
+<h3 id="75">7.5 原型演示与弹窗交付规范</h3>
+<ul>
+<li>
+<p>演示选项固定为四项，依次为「存在冲突项目」「建筑名称缺失」「建筑名称重复」「解析失败」。移除「部分字段无效」演示选项；「不存在建筑主体」统一归入「建筑名称缺失」，不单设选项。无效字段不回填的业务规则保持不变。</p>
+</li>
+<li>
+<p>「存在冲突项目」使用当前已录入建筑生成差异值，确保已有面积时重复演示仍可展示冲突；空表或无已有值时按实际规则回填，不伪造已有录入值。</p>
+</li>
+<li>
+<p>导入弹窗与失败弹窗宽 560px，冲突弹窗宽 880px；窄屏宽度不超过视口减 48px。弹窗居中，圆角 10px，统一遮罩与阴影。</p>
+</li>
+<li>
+<p>弹窗由标题栏、内容区、操作栏组成。标题 18px/600、正文 14px；内容区内边距 24px，标题栏和操作栏有分隔线。长内容在内容区滚动，标题和底部按钮保持可见；冲突表格表头固定。</p>
+</li>
+<li>
+<p>所有弹窗右上角提供带可访问名称的关闭按钮，支持 Esc 关闭、键盘焦点限制在弹窗内及清晰焦点描边；点击遮罩不关闭，关闭或取消均不写入本次导入数据。</p>
+</li>
+<li>
+<p>导入弹窗按钮为「取消」「演示识别并回填」；冲突弹窗按钮为「取消」「保留已录入值」「用导入值覆盖」。按钮右对齐，高 36px，间距 12px，最后一个按钮使用主按钮样式；默认焦点放在取消，避免误覆盖。</p>
+</li>
+<li>
+<p>三类失败均使用同一失败弹窗，不使用页面顶部提示替代。标题为「建筑信息导入失败」，正文包含红色失败图标、具体原因、修正建议和“本次导入未回填任何内容，现有表格数据保持不变”；底部仅提供主按钮「知道了」，不同时展示取消按钮。</p>
+</li>
+<li>
+<p>解析失败的原因显示「文件解析失败」，建议为“无法读取文件中的建筑信息。请检查文件是否损坏、内容是否清晰，并重新导入。”；重名失败显示「有多个相同的建筑主体名称」，并列出重复名称。</p>
+</li>
+<li>
+<p>验收覆盖四个演示选项、关闭按钮、Esc、失败确认按钮、两种冲突策略和取消；检查失败后数据未变、正常及窄屏布局无按钮裁切。以上样式和交互作为开发交付要求，不再依赖后续 UI 补充。</p>
+</li>
+</ul>
+<h2 id="d0-8">8. 用电负荷文件上传（非必填）</h2>
+<ul>
+<li>
+<p>适用快速评估、精准测算的 Web 字段化草稿编辑页，仅在「用电信息」中展示，不增加到用水信息。</p>
+</li>
+<li>
+<p>在月度用电表格下方、用电留档信息上方，独立展示「用电负荷文件」，标题旁标注「非必填」，不显示必填星号。说明为“请上传国网导出的 15 分钟用电负荷 Excel 文件，支持 .xls、.xlsx。”</p>
+</li>
+<li>
+<p>每条收资记录可保存一个负荷 Excel 文件；未上传不阻止保存草稿、提交收资或完整性校验。此项不属于月度能耗识别，也不合并到用电留档入口，不自动覆盖月度电量、电费。</p>
+</li>
+<li>
+<p>空状态显示「暂未上传，不影响保存草稿和提交收资」及「上传用电负荷文件」。选择有效文件后展示文件名，并提供更换、下载、移除；取消选择保留原文件，更换成功后替换旧文件。移除后恢复非必填空状态。</p>
+</li>
+<li>
+<p>仅接受 .xls、.xlsx，非 Excel 或空文件在上传区显示明确错误，保留原文件和月度数据。本次仅新增文件上传能力，不新增 15 分钟曲线解析、表头映射或负荷分析。</p>
+</li>
+<li>
+<p>文件按收资记录隔离，切换模块、保存草稿再编辑时保留，提交时随当前收资保存。详情只读展示文件并支持下载，不提供上传、更换或移除。</p>
+</li>
+<li>
+<p>原型使用真实文件选择器，仅在当前页面内存保留文件并支持原文件下载，不上传服务器、不解析内容，刷新后不保留；正式系统需将文件上传服务端并随收资记录持久保存。</p>
+</li>
+<li>
+<p>验收：空状态正常保存；Excel 选择后显示文件名；取消选择不改变文件；更换、移除、下载；错误文件保留原状态；切换模块和保存后回显；不同记录不串文件；上述操作均不修改月度用电数据，用水页无此入口。</p>
+</li>
+</ul>
+<h1 id="v13v12v11v10">历史版本需求（V1.3、V1.2、V1.1、V1.0）</h1>
+<p>以下保留原有合并正文及历史需求；V1.4 已修改的事项以本文前置的当前版本章节为准。</p>
+<h2 id="d0-_3">干系人</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>人员</th>
+<th>交付件地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品经理</td>
+<td>曾玉萍</td>
+<td>原型地址：prototype/index.html</td>
+</tr>
+<tr>
+<td>交互设计师</td>
+<td>/</td>
+<td></td>
+</tr>
+<tr>
+<td>前端工程师</td>
+<td>乔展博</td>
+<td></td>
+</tr>
+<tr>
+<td>后端工程师</td>
+<td>李世月</td>
+<td></td>
+</tr>
+<tr>
+<td>测试工程师</td>
+<td>乔展博、李世月</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d0-1_2">1. 背景介绍</h2>
+<h3 id="11">1.1 业务背景</h3>
+<p>当前节能方案规划过程依赖人工经验，现场收资、资料校验、经济测算、方案编制等环节存在以下问题：</p>
+<ol>
+<li>
+<p>现场收资标准不统一，不同人员收集资料的完整性和准确性存在差异；</p>
+</li>
+<li>
+<p>收资信息分散在图片、Excel、Word、聊天记录等多种载体中，后续整理成本高；</p>
+</li>
+<li>
+<p>方案人员需要反复判断资料是否缺失、是否满足测算条件，沟通成本较高；</p>
+</li>
+<li>
+<p>投资测算表、方案简报、完整方案等交付物生成依赖人工整理，效率低且难以管理；</p>
+</li>
+<li>
+<p>修改后的方案缺少统一留档，后续查询、对比、删除不方便。 因此，需要建设「方案规划智能体」，围绕项目收资、资料校验、经济测算、方案生成和交付物管理，形成标准化、可追溯、可复用的方案规划能力。</p>
+</li>
+</ol>
+<h3 id="12">1.2 业务流程</h3>
+<p>流程说明：</p>
+<ol>
+<li>
+<p>现场收资人员或售前 / 方案人员根据项目阶段选择「快速评估收资」或「精准测算收资」。</p>
+</li>
+<li>
+<p>提交收资后立即进入收资会话，AI 实时解析资料，提取省市、建筑面积、建筑层数、光伏装机情况及容量、年基准用电量，并执行完整性校验；未通过时用户直接在会话中补充，系统基于最新数据重新提取和校验。</p>
+</li>
+<li>
+<p>校验通过后，在收资会话底部、聊天输入框正上方显示固定的校验结果操作栏及「完成收资」，由用户主动确认完成；完成后的收资和会话均只读。</p>
+</li>
+<li>
+<p>基于已完成收资创建方案，录入光伏建设及容量取值后进入独立的「继续生成页」。</p>
+</li>
+<li>
+<p>AI 在继续生成页先展示对外、对内两套经济指标及第1—10年现金流；方案建议、设备配置及风险分析统一放在页面内容最下方。</p>
+</li>
+<li>
+<p>进入测算后，光伏参数按创建方案时的确认值锁定并只读展示；用户仅修改支付比例和运维费并重新测算，核对后生成并确认投资测算表，系统随后生成三类交付物。</p>
+</li>
+</ol>
+<h2 id="d0-2_1">2. 产品概述</h2>
+<h3 id="21">2.1 产品定位</h3>
+<p>方案规划智能体是面向能源托管项目的智能化方案辅助工具。 产品服务于能源托管项目从前期沟通、基础资料收集、项目投入判断、精准测算收资、投资测算到方案交付的全过程。这里的能源托管项目内部可能包含照明、空调、热水器、光伏、储能等具体建设内容，但产品定位不是泛泛面向所有节能改造项目或微电网项目，而是聚焦能源托管项目下的综合方案规划。 产品的核心价值是：</p>
+<ol>
+<li>
+<p>将公司成熟的能源托管项目经验沉淀为标准流程；</p>
+</li>
+<li>
+<p>帮助第三方合作公司收资、计算收益和输出方案；</p>
+</li>
+<li>
+<p>帮助我方售前和方案人员更快完成测算和交付物输出；</p>
+</li>
+<li>
+<p>通过智能体判断项目是否值得投入、需要投入哪些内容、预计投资和收益情况；</p>
+</li>
+<li>
+<p>形成标准化、可追溯、可复用的方案规划流程。</p>
+</li>
+</ol>
+<h3 id="22">2.2 服务对象</h3>
+<p>● 现场收资人员：到项目现场进行勘查收资，收集项目资料并配合录入系统。 ● 售前 / 方案人员：基于收资信息进行方案规划、投资测算和文档输出。</p>
+<h3 id="23">2.3 角色术语</h3>
+<p>角色  定义 现场收资人员   到项目现场收集项目资料并配合录入系统的人员。 售前 / 方案人员    基于收资信息进行方案规划、投资测算和交付物输出的专业人员。 业主方   能源托管服务中用电的一方，对应收资中的项目主体。 方案规划智能体    嵌入 Web 端流程中的核心能力层，负责资料解析、完整性校验、方案拆解、经济测算和交付物生成。 AI 校验   系统自动识别收资资料完整性，并输出缺失项或内容不完整项。</p>
+<h2 id="d0-3_2">3. 全局工作流</h2>
+<h3 id="31_1">3.1 收资管理工作流</h3>
+<ol>
+<li>
+<p>售前 / 方案人员进入「收资管理」，点击「新增收资」，建立收资任务。</p>
+</li>
+<li>
+<p>选择收资类型：快速评估 / 精准测算。</p>
+</li>
+<li>
+<p>填写方案名称，按板块上传或补充项目资料。 ○ 支持一次性上传全部资料，由 AI 自动识别并归类。 ○ 支持按板块分别上传、更换、删除文件。</p>
+</li>
+<li>
+<p>提交收资后立即进入收资会话，AI 以流式文本实时返回解析、归类、关键字段提取和校验过程。</p>
+</li>
+<li>
+<p>校验未通过时，用户在会话中补充或修正，AI 对最新数据重新校验。</p>
+</li>
+<li>
+<p>校验通过后收资进入「待完成」，在聊天输入框正上方显示固定的校验结果操作栏及「完成收资」；用户确认后进入「已完成」，数据与会话转为只读。</p>
+</li>
+<li>
+<p>快速评估收资可在后续「升级」为精准测算收资，升级提交后同样进入收资会话。</p>
+</li>
+</ol>
+<h3 id="32_1">3.2 方案管理工作流</h3>
+<ol>
+<li>
+<p>售前 / 方案人员进入「方案管理」，点击「新增方案」。</p>
+</li>
+<li>
+<p>选择状态为「已完成」的关联收资，系统自动带出方案名称和方案类型；创建页不展示「是否建设光伏」和「容量来源」字段。</p>
+</li>
+<li>
+<p>点击「创建并开始分析」后创建方案并立即进入「继续生成页」，状态为「分析中」。</p>
+</li>
+<li>
+<p>AI 分析完成后分别展示对外、对内经济指标和现金流，并在页面最下方展示方案建议、设备配置及风险分析，状态为「待测算确认」。</p>
+</li>
+<li>
+<p>进入测算后不再录入光伏参数；用户通过结构化字段调整支付比例和运维费并重新测算。</p>
+</li>
+<li>
+<p>用户核对结果后生成对内版和对外版投资测算表，状态为「待表确认」；确认后自动生成三类交付物。</p>
+</li>
+<li>
+<p>交付物生成期间状态为「交付物生成中」，完成后状态为「已生成」。</p>
+</li>
+<li>
+<p>方案详情页为独立只读页面，展示基础信息、投资回收分析指标与现金流表、投资测算表、方案生成流程和交付物，不提供生成操作。</p>
+</li>
+<li>
+<p>方案管理不提供升级功能；快速评估收资升级后，如需精准测算方案，用户通过「新增方案」选择对应的已完成精准测算收资重新创建。</p>
+</li>
+<li>
+<p>支持继续生成、查看、删除方案，以及下载方案包和单个交付物。</p>
+</li>
+</ol>
+<h3 id="33">3.3 收资管理状态流转图</h3>
+<figure class="fig is-tall" data-fig="fix1"><div class="fig-hd"><b>图 1</b><span>收资管理状态流转图</span><i>依据 3.3 节 · 原文档 Mermaid 图修复转义</i></div><div class="fig-body"><div class="fig-svg" style="--w:859px"><svg id="mermaid-1796722254686" width="" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="" viewBox="-8 -8 859.203125 1700" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796722254686{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;fill:#1b2a41;}#mermaid-1796722254686 .error-icon{fill:#ffffff;}#mermaid-1796722254686 .error-text{fill:#000000;stroke:#000000;}#mermaid-1796722254686 .edge-thickness-normal{stroke-width:2px;}#mermaid-1796722254686 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796722254686 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796722254686 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796722254686 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796722254686 .marker{fill:#8ea6c4;stroke:#8ea6c4;}#mermaid-1796722254686 .marker.cross{stroke:#8ea6c4;}#mermaid-1796722254686 svg{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;}#mermaid-1796722254686 .label{font-family:-apple-system,PingFang SC,sans-serif;color:#1b2a41;}#mermaid-1796722254686 .cluster-label text{fill:#000000;}#mermaid-1796722254686 .cluster-label span,#mermaid-1796722254686 p{color:#000000;}#mermaid-1796722254686 .label text,#mermaid-1796722254686 span,#mermaid-1796722254686 p{fill:#1b2a41;color:#1b2a41;}#mermaid-1796722254686 .node rect,#mermaid-1796722254686 .node circle,#mermaid-1796722254686 .node ellipse,#mermaid-1796722254686 .node polygon,#mermaid-1796722254686 .node path{fill:#f2f7ff;stroke:#b9d4f7;stroke-width:1px;}#mermaid-1796722254686 .flowchart-label text{text-anchor:middle;}#mermaid-1796722254686 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796722254686 .node .label{text-align:center;}#mermaid-1796722254686 .node.clickable{cursor:pointer;}#mermaid-1796722254686 .arrowheadPath{fill:#0b0b0b;}#mermaid-1796722254686 .edgePath .path{stroke:#8ea6c4;stroke-width:2.0px;}#mermaid-1796722254686 .flowchart-link{stroke:#8ea6c4;fill:none;}#mermaid-1796722254686 .edgeLabel{background-color:#ffffff;text-align:center;}#mermaid-1796722254686 .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#mermaid-1796722254686 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#mermaid-1796722254686 .cluster rect{fill:#f8fbff;stroke:#cfe1f8;stroke-width:1px;}#mermaid-1796722254686 .cluster text{fill:#000000;}#mermaid-1796722254686 .cluster span,#mermaid-1796722254686 p{color:#000000;}#mermaid-1796722254686 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,PingFang SC,sans-serif;font-size:12px;background:#ffffff;border:1px solid hsl(0, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796722254686 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1b2a41;}#mermaid-1796722254686 :root{--mermaid-font-family:-apple-system,PingFang SC,sans-serif;}</style><g><marker id="mermaid-1796722254686_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254686_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254686_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254686_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254686_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254686_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M413.965,26L413.965,48L413.965,64.7" id="L-A-B-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-A LE-B" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M413.965,96L413.965,118L414.347,135.201" id="L-B-C-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-B LE-C" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M382.917,220.952L301.715,283L301.715,308.7" id="L-C-D-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-C LE-D" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M448.568,218.397L549.465,283L549.465,308.7" id="L-C-E-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-C LE-E" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M285.651,340L258.465,362L258.465,378.7" id="L-D-F-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-D LE-F" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M549.465,340L549.465,362L326.227,388.85" id="L-E-F-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-E LE-F" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M226.26,410L149.465,441L149.465,466.7" id="L-F-G-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-F LE-G" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M231.527,472L427.215,441L427.215,397L427.215,362L353.434,341.424" id="L-G-D-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-G LE-D" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M290.669,410L367.465,441L367.465,466.7" id="L-F-H-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-F LE-H" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M334.133,498L277.727,520L277.727,536.7" id="L-H-I-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-H LE-I" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M277.727,568L277.727,590L278.109,607.201" id="L-I-J-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I LE-J" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M226.793,751.067L128.977,833L128.977,877L128.977,912L128.977,984.7" id="L-J-K-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-J LE-K" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M128.977,1016L128.977,1103L136.784,1128.925" id="L-K-L-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-L" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M142.227,1160L142.227,1191L232.652,1220.363" id="L-L-M-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-L LE-M" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M327.227,1228.736L625.453,1191L625.453,1147L625.453,1103L625.453,1003L625.453,912L625.453,877L625.453,833L625.453,707L625.453,590L412.155,568.531" id="L-M-I-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-M LE-I" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M326.51,754.216L407.953,833L407.953,858.7" id="L-J-N-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-J LE-N" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M388.267,890L354.953,912L355.335,929.201" id="L-N-O-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-N LE-O" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M320.998,1038.045L255.215,1103L180.548,1132.077" id="L-O-L-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-L" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M374.902,1053.051L394.203,1103L427.466,1130.615" id="L-O-P-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-P" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M466.851,1134L513.703,1103L513.703,1003L513.703,912L452.263,891.665" id="L-P-N-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-P LE-N" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M447.203,1160L447.203,1191L537.278,1220.358" id="L-P-Q-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-P LE-Q" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M582.203,1248L582.203,1270L582.203,1286.7" id="L-Q-R-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Q LE-R" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M582.203,1318L582.203,1340L582.203,1356.7" id="L-R-S-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-R LE-S" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M582.203,1388L582.203,1410L582.585,1427.201" id="L-S-T-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-S LE-T" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M582.703,1596.5L582.203,1627L582.203,1652.7" id="L-T-U-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-T LE-U" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M621.904,1557.299L685.703,1627L720.99,1654.726" id="L-T-V-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-T LE-V" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path><path d="M749.533,1658L768.203,1627L768.203,1514L768.203,1410L768.203,1375L768.203,1340L768.203,1305L768.203,1270L768.203,1235L768.203,1191L768.203,1147L768.203,1103L768.203,1003L768.203,912L768.203,877L768.203,833L768.203,707L768.203,590L768.203,555L768.203,520L467.745,493.758" id="L-V-H-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-V LE-H" style="fill:none;" marker-end="url(#mermaid-1796722254686_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(301.71484375, 283)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">快速评估</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(549.46484375, 283)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">精准测算</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(149.46484375, 441)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">保存草稿</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(367.46484375, 441)"><g class="label" transform="translate(-13, -9)"><foreignObject width="26" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">提交</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(128.9765625, 877)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(407.953125, 833)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(255.21484375, 1103)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(394.203125, 1103)"><g class="label" transform="translate(-52, -9)"><foreignObject width="104" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否，点击完成收资</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(513.703125, 1003)"><g class="label" transform="translate(-13, -9)"><foreignObject width="26" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">返回</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(447.203125, 1191)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">确认完成</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(582.203125, 1627)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(685.703125, 1627)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default default flowchart-label" id="flowchart-A-0" data-node="true" data-id="A" transform="translate(413.96484375, 13)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">进入收资管理</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-B-1" data-node="true" data-id="B" transform="translate(413.96484375, 83)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">新增收资</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-C-3" data-node="true" data-id="C" transform="translate(413.96484375, 196)"><polygon points="56,0 112,-56 56,-112 0,-56" class="label-container" transform="translate(-56,56)" style=""></polygon><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">选择收资类型</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-D-5" data-node="true" data-id="D" transform="translate(301.71484375, 327)"><rect class="basic label-container" style="" rx="0" ry="0" x="-101.5" y="-13" width="203" height="26"></rect><g class="label" style="" transform="translate(-97.5, -9)"><rect></rect><foreignObject width="195" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">录入基础、能耗、建筑等核心资料</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-E-7" data-node="true" data-id="E" transform="translate(549.46484375, 327)"><rect class="basic label-container" style="" rx="0" ry="0" x="-95" y="-13" width="190" height="26"></rect><g class="label" style="" transform="translate(-91, -9)"><rect></rect><foreignObject width="182" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">录入核心资料及各系统设备资料</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-F-9" data-node="true" data-id="F" transform="translate(258.46484375, 397)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.5" y="-13" width="125" height="26"></rect><g class="label" style="" transform="translate(-58.5, -9)"><rect></rect><foreignObject width="117" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">保存草稿或提交收资</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-G-13" data-node="true" data-id="G" transform="translate(149.46484375, 485)"><rect class="basic label-container" style="" rx="0" ry="0" x="-95" y="-13" width="190" height="26"></rect><g class="label" style="" transform="translate(-91, -9)"><rect></rect><foreignObject width="182" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">草稿：可继续编辑，不创建会话</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-H-17" data-node="true" data-id="H" transform="translate(367.46484375, 485)"><rect class="basic label-container" style="" rx="0" ry="0" x="-95" y="-13" width="190" height="26"></rect><g class="label" style="" transform="translate(-91, -9)"><rect></rect><foreignObject width="182" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">创建收资会话，状态变为会话中</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-I-19" data-node="true" data-id="I" transform="translate(277.7265625, 555)"><rect class="basic label-container" style="" rx="0" ry="0" x="-200.4765625" y="-13" width="400.953125" height="26"></rect><g class="label" style="" transform="translate(-196.4765625, -9)"><rect></rect><foreignObject width="392.953125" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">AI 实时解析并提取省市、建筑面积、层数、光伏容量和年基准用电量</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-J-21" data-node="true" data-id="J" transform="translate(277.7265625, 707)"><polygon points="95,0 190,-95 95,-190 0,-95" class="label-container" transform="translate(-95,95)" style=""></polygon><g class="label" style="" transform="translate(-78, -9)"><rect></rect><foreignObject width="156" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">完整性与格式校验是否通过</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-K-23" data-node="true" data-id="K" transform="translate(128.9765625, 1003)"><rect class="basic label-container" style="" rx="0" ry="0" x="-128.9765625" y="-13" width="257.953125" height="26"></rect><g class="label" style="" transform="translate(-124.9765625, -9)"><rect></rect><foreignObject width="249.953125" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">AI 在会话中返回缺失项、异常项和补充要求</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-L-25" data-node="true" data-id="L" transform="translate(142.2265625, 1147)"><rect class="basic label-container" style="" rx="0" ry="0" x="-134" y="-13" width="268" height="26"></rect><g class="label" style="" transform="translate(-130, -9)"><rect></rect><foreignObject width="260" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">用户通过文字、语音转文字或文件补充和修正</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-M-27" data-node="true" data-id="M" transform="translate(277.7265625, 1235)"><rect class="basic label-container" style="" rx="0" ry="0" x="-49.5" y="-13" width="99" height="26"></rect><g class="label" style="" transform="translate(-45.5, -9)"><rect></rect><foreignObject width="91" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">原校验结果失效</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-N-31" data-node="true" data-id="N" transform="translate(407.953125, 877)"><rect class="basic label-container" style="" rx="0" ry="0" x="-166.5" y="-13" width="333" height="26"></rect><g class="label" style="" transform="translate(-162.5, -9)"><rect></rect><foreignObject width="325" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">状态变为待完成，在输入框上方显示固定校验结果操作栏</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-O-33" data-node="true" data-id="O" transform="translate(354.953125, 1003)"><polygon points="69,0 138,-69 69,-138 0,-69" class="label-container" transform="translate(-69,69)" style=""></polygon><g class="label" style="" transform="translate(-52, -9)"><rect></rect><foreignObject width="104" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">用户是否继续修改</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-P-37" data-node="true" data-id="P" transform="translate(447.203125, 1147)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">二次确认</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Q-41" data-node="true" data-id="Q" transform="translate(582.203125, 1235)"><rect class="basic label-container" style="" rx="0" ry="0" x="-49.5" y="-13" width="99" height="26"></rect><g class="label" style="" transform="translate(-45.5, -9)"><rect></rect><foreignObject width="91" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">状态变为已完成</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-R-43" data-node="true" data-id="R" transform="translate(582.203125, 1305)"><rect class="basic label-container" style="" rx="0" ry="0" x="-88.5" y="-13" width="177" height="26"></rect><g class="label" style="" transform="translate(-84.5, -9)"><rect></rect><foreignObject width="169" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">锁定收资数据，关闭会话输入</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-S-45" data-node="true" data-id="S" transform="translate(582.203125, 1375)"><rect class="basic label-container" style="" rx="0" ry="0" x="-114.5" y="-13" width="229" height="26"></rect><g class="label" style="" transform="translate(-110.5, -9)"><rect></rect><foreignObject width="221" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">详情与历史会话只读，可用于新增方案</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-T-47" data-node="true" data-id="T" transform="translate(582.203125, 1514)"><polygon points="82,0 164,-82 82,-164 0,-82" class="label-container" transform="translate(-82,82)" style=""></polygon><g class="label" style="" transform="translate(-65, -9)"><rect></rect><foreignObject width="130" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">是否升级快速评估收资</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-U-49" data-node="true" data-id="U" transform="translate(582.203125, 1671)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">流程结束</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-V-51" data-node="true" data-id="V" transform="translate(741.703125, 1671)"><rect class="basic label-container" style="" rx="0" ry="0" x="-101.5" y="-13" width="203" height="26"></rect><g class="label" style="" transform="translate(-97.5, -9)"><rect></rect><foreignObject width="195" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">进入升级收资并补充精准测算资料</span></div></foreignObject></g></g></g></g></g></svg></div></div><div class="fig-ft"><span class="fig-size">859 × 1700 px</span><button class="fig-btn" data-act="zoom" type="button">全屏查看</button><button class="fig-btn" data-act="toggle" type="button">展开全图</button></div></figure>
+<p>状态说明： ● 草稿：收资尚未提交，不创建会话，可从列表进入编辑。 ● 会话中：收资已提交，AI 正在校验或用户正在补充；每次数据变化都会使上一轮校验结果失效。 ● 待完成：最新一次 AI 校验已经完成且通过，输入框上方显示固定校验结果操作栏，等待用户主动确认完成；此时仍可在会话中继续补充。 ● 已完成：用户确认完成，收资数据锁定，详情和历史会话只读；列表不再提供普通编辑入口。 ● 快速评估 / 精准测算是收资类型，不是收资完成状态；快速评估收资可通过升级流程补充为精准测算收资。</p>
+<h3 id="34">3.4 方案管理状态流转图</h3>
+<figure class="fig is-tall" data-fig="fix2"><div class="fig-hd"><b>图 2</b><span>方案管理状态流转图</span><i>依据 3.4 节 · 原文档 Mermaid 图修复转义</i></div><div class="fig-body"><div class="fig-svg" style="--w:699px"><svg id="mermaid-1796722254731" width="" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="" viewBox="-8 -8 699.1796875 2831" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796722254731{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;fill:#1b2a41;}#mermaid-1796722254731 .error-icon{fill:#ffffff;}#mermaid-1796722254731 .error-text{fill:#000000;stroke:#000000;}#mermaid-1796722254731 .edge-thickness-normal{stroke-width:2px;}#mermaid-1796722254731 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796722254731 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796722254731 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796722254731 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796722254731 .marker{fill:#8ea6c4;stroke:#8ea6c4;}#mermaid-1796722254731 .marker.cross{stroke:#8ea6c4;}#mermaid-1796722254731 svg{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;}#mermaid-1796722254731 .label{font-family:-apple-system,PingFang SC,sans-serif;color:#1b2a41;}#mermaid-1796722254731 .cluster-label text{fill:#000000;}#mermaid-1796722254731 .cluster-label span,#mermaid-1796722254731 p{color:#000000;}#mermaid-1796722254731 .label text,#mermaid-1796722254731 span,#mermaid-1796722254731 p{fill:#1b2a41;color:#1b2a41;}#mermaid-1796722254731 .node rect,#mermaid-1796722254731 .node circle,#mermaid-1796722254731 .node ellipse,#mermaid-1796722254731 .node polygon,#mermaid-1796722254731 .node path{fill:#f2f7ff;stroke:#b9d4f7;stroke-width:1px;}#mermaid-1796722254731 .flowchart-label text{text-anchor:middle;}#mermaid-1796722254731 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796722254731 .node .label{text-align:center;}#mermaid-1796722254731 .node.clickable{cursor:pointer;}#mermaid-1796722254731 .arrowheadPath{fill:#0b0b0b;}#mermaid-1796722254731 .edgePath .path{stroke:#8ea6c4;stroke-width:2.0px;}#mermaid-1796722254731 .flowchart-link{stroke:#8ea6c4;fill:none;}#mermaid-1796722254731 .edgeLabel{background-color:#ffffff;text-align:center;}#mermaid-1796722254731 .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#mermaid-1796722254731 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#mermaid-1796722254731 .cluster rect{fill:#f8fbff;stroke:#cfe1f8;stroke-width:1px;}#mermaid-1796722254731 .cluster text{fill:#000000;}#mermaid-1796722254731 .cluster span,#mermaid-1796722254731 p{color:#000000;}#mermaid-1796722254731 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,PingFang SC,sans-serif;font-size:12px;background:#ffffff;border:1px solid hsl(0, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796722254731 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1b2a41;}#mermaid-1796722254731 :root{--mermaid-font-family:-apple-system,PingFang SC,sans-serif;}</style><g><marker id="mermaid-1796722254731_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254731_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254731_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254731_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254731_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254731_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M189.305,26L189.305,48L189.305,64.7" id="L-A-B-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-A LE-B" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,96L189.305,118L189.305,134.7" id="L-B-C-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-B LE-C" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,166L189.305,188L189.305,204.7" id="L-C-D-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-C LE-D" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,236L189.305,258L189.687,275.201" id="L-D-E-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-D LE-E" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M151.862,354.558L6.5,423L6.5,510L6.5,597L6.5,641L6.5,676L6.5,806L6.5,945L6.5,989L6.5,1033L6.5,1107L6.5,1181L203.834,1215.448" id="L-E-J-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-E LE-J" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M214.624,367.681L258.555,423L258.971,449.201" id="L-E-F-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-E LE-F" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M294.004,531.55L403,597L403,641L403,676L403,806L403,945L403,989L403,1033L403,1088.7" id="L-F-G-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-F LE-G" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M235.427,542.872L195.055,597L195.055,622.7" id="L-F-H-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-F LE-H" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M176.463,654L145,676L145.382,693.201" id="L-H-I-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-H LE-I" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M139.314,908.314L136.555,945L136.555,989L136.555,1033L136.555,1107L136.555,1181L217.524,1210.202" id="L-I-J-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I LE-J" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M190.834,869.166L245.555,945L245.555,970.7" id="L-I-I1-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I LE-I1" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M245.555,1002L245.555,1033L248.093,1062.167" id="L-I1-I2-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I1 LE-I2" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M276.822,1089.822L357,1033L357,989L357,945L357,806L357,676L256.235,654.222" id="L-I2-H-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I2 LE-H" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M251.5,1150.5L251,1181L255.426,1206.776" id="L-I2-J-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-I2 LE-J" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M403,1120L403,1181L306.302,1210.456" id="L-G-J-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-G LE-J" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M258.555,1238L258.555,1260L258.555,1276.7" id="L-J-K-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-J LE-K" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M258.555,1308L258.555,1330L258.555,1346.7" id="L-K-L-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-L" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M258.555,1378L258.555,1400L258.555,1416.7" id="L-L-M-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-L LE-M" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M258.555,1448L258.555,1470L258.555,1486.7" id="L-M-N-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-M LE-N" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M224.605,1518L167.152,1540L167.535,1557.201" id="L-N-O-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-N LE-O" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M125.124,1657.972L6.5,1731L6.5,1775L6.5,1810L6.5,1845L6.5,1880L6.5,1915L6.5,1959L6.5,2003L6.5,2038L6.5,2073L6.5,2108L6.5,2218.5L6.5,2338L114.575,2367.6" id="L-O-P-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-P" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M167.152,2395L167.152,2417L167.152,2433.7" id="L-P-Q-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-P LE-Q" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M167.152,2465L167.152,2487L219.656,2507.105" id="L-Q-R-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Q LE-R" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M300.732,2509L372.109,2487L372.109,2452L372.109,2417L372.109,2382L372.109,2338L372.109,2218.5L372.109,2108L372.109,2073L372.109,2038L372.109,2003L372.109,1959L372.109,1915L372.109,1880L372.109,1845L372.109,1810L372.109,1775L372.109,1731L372.109,1631L372.109,1540L305.797,1519.561" id="L-R-N-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-R LE-N" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M180.166,1687.987L189.305,1731L189.305,1756.7" id="L-O-S-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-S" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,1788L189.305,1810L189.305,1826.7" id="L-S-T-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-S LE-T" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,1858L189.305,1880L189.305,1896.7" id="L-T-T1-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-T LE-T1" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,1928L189.305,1959L189.305,1984.7" id="L-T1-U-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-T1 LE-U" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,2016L189.305,2038L189.305,2054.7" id="L-U-V-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-U LE-V" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.305,2086L189.305,2108L189.687,2125.201" id="L-V-W-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-V LE-W" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M189.805,2307.5L189.305,2338L176.081,2364.266" id="L-W-P-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-W LE-P" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M256.538,2240.766L555.68,2338L555.68,2363.7" id="L-W-X-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-W LE-X" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2395L555.68,2417L555.68,2433.7" id="L-X-Y-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-X LE-Y" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2465L555.68,2487L555.68,2503.7" id="L-Y-Z-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Y LE-Z" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2535L555.68,2557L555.68,2573.7" id="L-Z-AA-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Z LE-AA" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2605L555.68,2627L555.68,2643.7" id="L-AA-AB-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-AA LE-AB" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2675L555.68,2697L555.68,2713.7" id="L-AB-AC-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-AB LE-AC" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path><path d="M555.68,2745L555.68,2767L555.68,2783.7" id="L-AC-AD-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-AC LE-AD" style="fill:none;" marker-end="url(#mermaid-1796722254731_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(6.5, 806)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(258.5546875, 423)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(403, 806)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">按收资值</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(195.0546875, 597)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">按输入值</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(136.5546875, 1033)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(245.5546875, 945)"><g class="label" transform="translate(-39, -9)"><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否或无法校验</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(357, 945)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">返回修改</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(251, 1181)"><g class="label" transform="translate(-26, -9)"><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">继续测算</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(6.5, 1959)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(189.3046875, 1731)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(189.3046875, 2338)"><g class="label" transform="translate(-39, -9)"><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否，继续调整</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(555.6796875, 2338)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default default flowchart-label" id="flowchart-A-54" data-node="true" data-id="A" transform="translate(189.3046875, 13)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">进入方案管理</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-B-55" data-node="true" data-id="B" transform="translate(189.3046875, 83)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">新增方案</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-C-57" data-node="true" data-id="C" transform="translate(189.3046875, 153)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.5" y="-13" width="125" height="26"></rect><g class="label" style="" transform="translate(-58.5, -9)"><rect></rect><foreignObject width="117" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">选择一条已完成收资</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-D-59" data-node="true" data-id="D" transform="translate(189.3046875, 223)"><rect class="basic label-container" style="" rx="0" ry="0" x="-88.5" y="-13" width="177" height="26"></rect><g class="label" style="" transform="translate(-84.5, -9)"><rect></rect><foreignObject width="169" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">自动带出方案名称和方案类型</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-E-61" data-node="true" data-id="E" transform="translate(189.3046875, 336)"><polygon points="56,0 112,-56 56,-112 0,-56" class="label-container" transform="translate(-56,56)" style=""></polygon><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">是否建设光伏</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-J-63" data-node="true" data-id="J" transform="translate(258.5546875, 1225)"><rect class="basic label-container" style="" rx="0" ry="0" x="-49.5" y="-13" width="99" height="26"></rect><g class="label" style="" transform="translate(-45.5, -9)"><rect></rect><foreignObject width="91" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">创建并开始分析</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-F-65" data-node="true" data-id="F" transform="translate(258.5546875, 510)"><polygon points="56,0 112,-56 56,-112 0,-56" class="label-container" transform="translate(-56,56)" style=""></polygon><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">选择容量来源</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-G-67" data-node="true" data-id="G" transform="translate(403, 1107)"><rect class="basic label-container" style="" rx="0" ry="0" x="-56" y="-13" width="112" height="26"></rect><g class="label" style="" transform="translate(-52, -9)"><rect></rect><foreignObject width="104" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">使用收资预估容量</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-H-69" data-node="true" data-id="H" transform="translate(195.0546875, 641)"><rect class="basic label-container" style="" rx="0" ry="0" x="-56" y="-13" width="112" height="26"></rect><g class="label" style="" transform="translate(-52, -9)"><rect></rect><foreignObject width="104" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">输入光伏装机容量</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-I-71" data-node="true" data-id="I" transform="translate(145, 806)"><polygon points="108,0 216,-108 108,-216 0,-108" class="label-container" transform="translate(-108,108)" style=""></polygon><g class="label" style="" transform="translate(-91, -9)"><rect></rect><foreignObject width="182" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">同时满足面积条件和用电量条件</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-I1-75" data-node="true" data-id="I1" transform="translate(245.5546875, 989)"><rect class="basic label-container" style="" rx="0" ry="0" x="-82" y="-13" width="164" height="26"></rect><g class="label" style="" transform="translate(-78, -9)"><rect></rect><foreignObject width="156" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">提示容量风险，不阻断创建</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-I2-77" data-node="true" data-id="I2" transform="translate(251, 1107)"><polygon points="43,0 86,-43 43,-86 0,-43" class="label-container" transform="translate(-43,43)" style=""></polygon><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">用户选择</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-K-85" data-node="true" data-id="K" transform="translate(258.5546875, 1295)"><rect class="basic label-container" style="" rx="0" ry="0" x="-127.5" y="-13" width="255" height="26"></rect><g class="label" style="" transform="translate(-123.5, -9)"><rect></rect><foreignObject width="247" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">创建方案并进入继续生成页，状态：分析中</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-L-87" data-node="true" data-id="L" transform="translate(258.5546875, 1365)"><rect class="basic label-container" style="" rx="0" ry="0" x="-206.6171875" y="-13" width="413.234375" height="26"></rect><g class="label" style="" transform="translate(-202.6171875, -9)"><rect></rect><foreignObject width="405.234375" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">按支付比例 100%、运维费 0 元输出对外、对内两套指标及10年现金流</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-M-89" data-node="true" data-id="M" transform="translate(258.5546875, 1435)"><rect class="basic label-container" style="" rx="0" ry="0" x="-173" y="-13" width="346" height="26"></rect><g class="label" style="" transform="translate(-169, -9)"><rect></rect><foreignObject width="338" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">页面最下方展示方案建议、设备配置、风险项和待补充问题</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-N-91" data-node="true" data-id="N" transform="translate(258.5546875, 1505)"><rect class="basic label-container" style="" rx="0" ry="0" x="-109.4765625" y="-13" width="218.953125" height="26"></rect><g class="label" style="" transform="translate(-105.4765625, -9)"><rect></rect><foreignObject width="210.953125" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">AI 回复完成后显示测算参数及操作区</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-O-93" data-node="true" data-id="O" transform="translate(167.15234375, 1631)"><polygon points="69,0 138,-69 69,-138 0,-69" class="label-container" transform="translate(-69,69)" style=""></polygon><g class="label" style="" transform="translate(-52, -9)"><rect></rect><foreignObject width="104" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">是否调整商务参数</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-P-95" data-node="true" data-id="P" transform="translate(167.15234375, 2382)"><rect class="basic label-container" style="" rx="0" ry="0" x="-69" y="-13" width="138" height="26"></rect><g class="label" style="" transform="translate(-65, -9)"><rect></rect><foreignObject width="130" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">修改支付比例或运维费</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Q-97" data-node="true" data-id="Q" transform="translate(167.15234375, 2452)"><rect class="basic label-container" style="" rx="0" ry="0" x="-75.5" y="-13" width="151" height="26"></rect><g class="label" style="" transform="translate(-71.5, -9)"><rect></rect><foreignObject width="143" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">重新测算并更新经济结果</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-R-99" data-node="true" data-id="R" transform="translate(258.5546875, 2522)"><rect class="basic label-container" style="" rx="0" ry="0" x="-75.5" y="-13" width="151" height="26"></rect><g class="label" style="" transform="translate(-71.5, -9)"><rect></rect><foreignObject width="143" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">已有测算表版本标记失效</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-S-103" data-node="true" data-id="S" transform="translate(189.3046875, 1775)"><rect class="basic label-container" style="" rx="0" ry="0" x="-121" y="-13" width="242" height="26"></rect><g class="label" style="" transform="translate(-117, -9)"><rect></rect><foreignObject width="234" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">设置业主能源费用支付比例和每年运维费</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-T-105" data-node="true" data-id="T" transform="translate(189.3046875, 1845)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">点击重新测算</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-T1-107" data-node="true" data-id="T1" transform="translate(189.3046875, 1915)"><rect class="basic label-container" style="" rx="0" ry="0" x="-118.3359375" y="-13" width="236.671875" height="26"></rect><g class="label" style="" transform="translate(-114.3359375, -9)"><rect></rect><foreignObject width="228.671875" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">输出新10年现金流、IRR和投资回报年限</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-U-109" data-node="true" data-id="U" transform="translate(189.3046875, 2003)"><rect class="basic label-container" style="" rx="0" ry="0" x="-82" y="-13" width="164" height="26"></rect><g class="label" style="" transform="translate(-78, -9)"><rect></rect><foreignObject width="156" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">用户核对后生成投资测算表</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-V-111" data-node="true" data-id="V" transform="translate(189.3046875, 2073)"><rect class="basic label-container" style="" rx="0" ry="0" x="-158.8046875" y="-13" width="317.609375" height="26"></rect><g class="label" style="" transform="translate(-154.8046875, -9)"><rect></rect><foreignObject width="309.609375" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">生成对内版和对外版 Excel，写入方案文件并保留版本</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-W-113" data-node="true" data-id="W" transform="translate(189.3046875, 2218.5)"><polygon points="88.5,0 177,-88.5 88.5,-177 0,-88.5" class="label-container" transform="translate(-88.5,88.5)" style=""></polygon><g class="label" style="" transform="translate(-71.5, -9)"><rect></rect><foreignObject width="143" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">用户是否确认投资测算表</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-X-117" data-node="true" data-id="X" transform="translate(555.6796875, 2382)"><rect class="basic label-container" style="" rx="0" ry="0" x="-127.5" y="-13" width="255" height="26"></rect><g class="label" style="" transform="translate(-123.5, -9)"><rect></rect><foreignObject width="247" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">确认投资测算表，隐藏测算输入和操作按钮</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Y-119" data-node="true" data-id="Y" transform="translate(555.6796875, 2452)"><rect class="basic label-container" style="" rx="0" ry="0" x="-95" y="-13" width="190" height="26"></rect><g class="label" style="" transform="translate(-91, -9)"><rect></rect><foreignObject width="182" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">继续生成页展示交付物生成进度</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Z-121" data-node="true" data-id="Z" transform="translate(555.6796875, 2522)"><rect class="basic label-container" style="" rx="0" ry="0" x="-80.0703125" y="-13" width="160.140625" height="26"></rect><g class="label" style="" transform="translate(-76.0703125, -9)"><rect></rect><foreignObject width="152.140625" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">Word、PPT 写入方案文件</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-AA-123" data-node="true" data-id="AA" transform="translate(555.6796875, 2592)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.5" y="-13" width="125" height="26"></rect><g class="label" style="" transform="translate(-58.5, -9)"><rect></rect><foreignObject width="117" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">方案状态变为已生成</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-AB-125" data-node="true" data-id="AB" transform="translate(555.6796875, 2662)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.5" y="-13" width="125" height="26"></rect><g class="label" style="" transform="translate(-58.5, -9)"><rect></rect><foreignObject width="117" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">详情页展示最终结果</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-AC-127" data-node="true" data-id="AC" transform="translate(555.6796875, 2732)"><rect class="basic label-container" style="" rx="0" ry="0" x="-100.3046875" y="-13" width="200.609375" height="26"></rect><g class="label" style="" transform="translate(-96.3046875, -9)"><rect></rect><foreignObject width="192.609375" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">可预览或下载文件；Excel 仅下载</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-AD-129" data-node="true" data-id="AD" transform="translate(555.6796875, 2802)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">流程结束</span></div></foreignObject></g></g></g></g></g></svg></div></div><div class="fig-ft"><span class="fig-size">699 × 2831 px</span><button class="fig-btn" data-act="zoom" type="button">全屏查看</button><button class="fig-btn" data-act="toggle" type="button">展开全图</button></div></figure>
+<p>状态说明： ● 分析中：AI 正在读取收资快照并分析方案，列表显示「继续生成」。 ● 待测算确认：已形成最新分析及测算结果，可调整支付比例和运维费并重新测算，列表显示「继续生成」。 ● 待表确认：对内版和对外版投资测算表已生成，等待用户确认，列表显示「继续生成」。 ● 交付物生成中：投资测算表已确认，系统正在生成方案交付物，列表显示「详情」。 ● 已生成：全部交付物生成完成，列表显示「详情」。 ● 快速评估 / 精准测算是方案类型，不是方案生成状态。方案管理不提供方案升级入口。</p>
+<h2 id="d0-4_1">4. 需求说明</h2>
+<h3 id="41_1">4.1 方案管理</h3>
+<h4 id="411">4.1.1 方案列表</h4>
+<p>● 入口：左侧导航「方案专家」→「方案管理」。 ● 列表字段说明： 字段名称  说明  示例  备注 方案名称 方案的名称，通常由关联收资的项目名和方案类型组合生成。 浙江鞋业园快速评估方案 / 投资项目  该方案计划投入的系统或设备清单的文本描述。   光伏 100kWp、储能 100kWh、照明系统    用于快速识别方案范围。 IRR 项目内部收益率（Internal Rate of Return）。   15.2%   点击表头支持升序/降序排序。 回收期  投资回收所需年限。   5.6 年   点击表头支持升序/降序排序。 方案类型 当前方案的分类。    快速评估    标签展示：快速评估（蓝色）、精准测算（青色）。 方案状态    当前方案生成进度。   待测算确认   标签展示：分析中、待测算确认、待表确认、交付物生成中、已生成；已生成使用绿色结束态。 最近提交时间   方案最后一次保存或提交的时间。 2026-06-18 11:20    精确到分钟。 操作   可对方案执行的快捷操作。    继续生成 / 详情 / 删除  分析中、待测算确认、待表确认显示「继续生成」；交付物生成中、已生成显示「详情」；方案管理不提供「升级」。 ● 「继续生成」进入可操作的继续生成页；「详情」进入独立只读方案详情页，二者不得复用为同一个页面。 ● 空列表时展示空状态提示。</p>
+<h4 id="412">4.1.2 搜索与筛选</h4>
+<p>● 关键字搜索：支持输入方案名称或收资名称进行模糊匹配。 ● 方案类型筛选：下拉选择「全部 / 快速评估 / 精准测算」。 ● 类型提示：方案类型标签悬浮时展示对应适用条件和测算口径；筛选选择「快速评估」或「精准测算」后，页面提示该类型说明。 ● 方案状态筛选：下拉选择「全部 / 分析中 / 待测算确认 / 待表确认 / 交付物生成中 / 已生成」。 ● 提交时间筛选：选择最近提交时间的起始日期和结束日期。 ● 重置：一键清空搜索关键字、类型筛选、方案状态筛选和时间筛选。 ● 排序：支持按 IRR、回收期升序/降序排序（点击表头排序按钮）。</p>
+<h4 id="413">4.1.3 新增方案与继续生成页</h4>
+<p>● 点击「新增方案」进入方案创建页；创建完成后立即进入独立的继续生成页。 ● 关联收资仅可选择状态为「已完成」的记录；系统固定保存关联收资 ID、版本号和不可变快照 ID，后续分析始终从后端快照恢复，不依赖模型记忆。 ● 创建页自动带出方案名称和类型，不展示「是否建设光伏」或「容量来源」字段；光伏装机容量为选填，填写有效容量时纳入光伏测算，未填写时不纳入，输入值仅作用于当前方案，不回写收资。 ● 手工容量继续使用建筑面积、建筑层数、年基准用电量和省市有效利用小时数进行合理性校验；未通过时提示风险但允许用户确认后继续分析。 ● 首轮分析固定采用业主能源费用支付比例 100%、每年运维费 0 元，不直接生成投资测算表。 ● 继续生成页按“分析中 → 待测算确认 → 待表确认 → 交付物生成中”推进，不提供聊天消息、输入框、附件、语音、文件侧栏或历史会话。 ● 测算结果分为两个维度：对外指标用于业主沟通，对内指标用于内部投资评审；两套结果分别展示指标和第1—10年现金流，不合并为一套指标。 ● 对外指标至少展示 IRR、投资回报年限、业主支付比例和预计年收益；对内指标至少展示 IRR、投资回报年限、总投资和每年运维费。 ● “方案建议、设备配置及风险分析”位于继续生成页内容最下方，在两套指标、商务参数和投资测算表操作之后展示。 ● 进入继续生成页后，不再提供光伏装机容量输入项；创建阶段填写的容量在页面顶部只读展示并作为后续测算固定值。 ● 测算参数区仅提供业主能源费用支付比例和每年运维费；任一商务参数变化后，旧测算结果及测算表失效，用户必须重新测算。 ● 业主能源费用支付比例字段下方显示“参考区间 95%–99%，可按商务条件调整”；每年运维费字段下方显示“可按预计人数 × 10万元/人/年估算”。提示仅作为填写参考，不自动修改输入值。 ● 商务参数未变化时，「重新测算」禁用，「生成投资测算表」可直接操作；参数发生变化后，「重新测算」变为主操作，同时禁用「生成投资测算表」，直至重新测算成功。 ● 投资测算表生成后隐藏商务参数输入区及重新测算、生成按钮，仅展示两版文件、「返回调整参数」和「确认投资测算表并生成交付物」；点击返回调整后恢复参数区。 ● 对内版和对外版投资测算表均生成且有效时才允许确认；确认后自动生成方案简报、完整方案和方案PPT。 ● 各阶段在当前页展示业务化 loading、成功、失败和重试状态，不显示底层节点或异常堆栈。</p>
+<h4 id="414">4.1.4 继续生成方案</h4>
+<p>● 入口：状态为「分析中」「待测算确认」「待表确认」的方案显示「继续生成」；「交付物生成中」「已生成」显示「详情」。 ● 点击「继续生成」进入独立继续生成页，并按持久化阶段恢复最新结构化参数、最新有效测算结果和已生成文件。 ● 关联收资只读展示，不可重新选择。 ● 已生成的投资测算表对内版和对外版在继续生成页展示并确认；Excel 文件仅支持下载，不展示预览入口。 ● 待确认事项在分析结果区集中展示。 ○ 交付物生成完成后展示方案简报、完整方案、方案PPT 三个交付物卡片。 ○ 用户确认投资测算表后自动生成交付物；全部生成成功后方案更新为「已生成」。 ● 原型演示复现位置：Web 端「方案专家」→「方案管理」。 ○ 在方案列表中找到状态为「分析中」「待测算确认」或「待表确认」的方案，点击「继续生成」。 ○ 页面恢复继续生成流程，可继续调整支付比例和运维费、重新测算、生成或确认测算表。</p>
+<h4 id="415">4.1.5 方案详情</h4>
+<p>● 返回按钮：返回方案列表。 ● 方案详情与继续生成页为两个独立页面；详情页只读，不展示支付比例、运维费输入框及重新测算、生成、确认按钮。 ● 基础信息： ○ 关联收资（通过「查看详情」按钮弹出收资详情弹窗）。 ○ 方案类型。 ● 投资回收分析： ○ 指标条：IRR、NPV、ROI、投资回收时间、总收益、总成本、投资年限。 ○ 展示对外版投资回收测算和对内版投资回收测算两套结果。 ○ 每套测算均展示指标条和现金流表；现金流表展示「本年现金流入」和「历年累计现金流入」，按年度横向展开。 ● 投资测算表： ○ 投资设备、规模、投资金额、回收模拟。 ○ 合计行汇总总投资和年收益。 ○ 方案详情保留测算风险说明及当前待确认事项。 ● 方案生成流程： ○ 投资测算表对内版（Excel） ○ 投资测算表对外版（Excel） ○ 方案交付物（方案简报 / 完整方案 / 方案PPT） ○ 每个步骤展示状态：已生成 / 待确认 / 未开始。 ○ 已生成的文件在文件名旁展示下载按钮；未生成的文件不展示下载按钮。 ○ 所有流程文件均已生成后，展示「下载方案包」按钮。 方案分析结果中的待确认事项提示内容：</p>
+<ol>
+<li>
+<p>教职工人数未提供（仅含学生45,883人），影响人均能耗对标。</p>
+</li>
+<li>
+<p>逐月用电明细仅有年度汇总，空调用电占比40%为估算值。</p>
+</li>
+<li>
+<p>照明设备清单缺失，照明改造未纳入本期。</p>
+</li>
+<li>
+<p>配电系统数据（变压器数量、配电房配置）待补充。</p>
+</li>
+<li>
+<p>光伏可安装条件（屋顶面积、并网接入）待确认。</p>
+</li>
+<li>
+<p>教职工宿舍清单.xlsx 下载失败(404)，未纳入分析。</p>
+</li>
+<li>
+<p>所有测算结果均为预计值，实际效果以现场复核为准。</p>
+</li>
+</ol>
+<h4 id="416">4.1.6 方案升级规则</h4>
+<p>● 方案管理不提供「升级」按钮及升级流程。 ● 快速评估收资升级为精准测算收资后，已有快速评估方案保持不变；如需精准测算方案，用户通过「新增方案」选择对应的已完成精准测算收资重新创建。</p>
+<h4 id="417">4.1.7 删除方案</h4>
+<p>● 在方案列表中点击「删除」弹出确认弹窗。 ● 确认后从列表中移除该方案。 ● 删除后自动切换至列表中第一个方案。</p>
+<h4 id="418">4.1.8 数据字段</h4>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方案 ID / 名称 / 类型</td>
+<td>String / Enum</td>
+<td>方案唯一标识、名称及快速评估 / 精准测算类型。</td>
+</tr>
+<tr>
+<td>关联收资 ID / 版本号 / 快照 ID</td>
+<td>String / Integer</td>
+<td>创建时固定保存，仅关联已完成且有有效快照的收资。</td>
+</tr>
+<tr>
+<td>业主能源费用支付比例 / 每年运维费</td>
+<td>Number</td>
+<td>方案商务参数。</td>
+</tr>
+<tr>
+<td>光伏装机容量</td>
+<td>Number</td>
+<td>创建页选填，单位为 kWp；填写有效值时纳入光伏测算，未填写时不纳入。</td>
+</tr>
+<tr>
+<td>光伏容量校验结果</td>
+<td>Object</td>
+<td>记录容量合理性校验结果及用户是否确认继续。</td>
+</tr>
+<tr>
+<td>投资项目、IRR、回收期、测算结果、历年现金流</td>
+<td>String / Array / Object</td>
+<td>方案测算输出。</td>
+</tr>
+<tr>
+<td>状态、最近提交时间、指标项、投资明细、生成流程、会话消息、方案文件</td>
+<td>Enum / DateTime / Array</td>
+<td>方案进度及交付物信息。</td>
+</tr>
+</tbody>
+</table></div>
+<p>方案创建页不保存或展示「是否建设光伏」「光伏装机容量取值方式（容量来源）」字段。</p>
+<h4 id="419">4.1.9 业务规则</h4>
+<p>● 方案类型由关联收资类型决定：精准测算收资生成精准测算方案，其他生成快速评估方案。 ● 只有确认测算表后，才可进入交付物生成步骤。 ● 尚未生成测算表的方案，详情页展示占位符。 ● 快速评估收资升级后不会改变已有方案；需要精准测算方案时必须通过「新增方案」重新创建。 ● 删除方案后不可恢复。</p>
+<h4 id="4110">4.1.10 投资项目字段枚举</h4>
+<p>「投资项目」字段用于在方案列表中快速展示该方案涉及的所有系统及其规模，由多个系统项组合而成，系统项之间以「、」分隔。 数据来源： 智能体输出； 系统项格式： {系统名称} {规模/规格描述} 支持的投资系统枚举： 系统名称 规模/规格说明 示例值 配电系统    配电房计量改造数量或改造范围。 2 间配电房计量改造 给水系统 水泵远传计量套数或改造方式。  4 套水泵远传计量、计量改造 末端节水装置   末端用水点数量或覆盖范围。   卫生间与产线末端 86 点 空调系统  主机控制优化、末端优化或主机替换数量。 主机群控与末端优化、主机替换 3 台 锅炉系统 燃烧控制、烟气余热或控制优化套数。   燃烧控制与烟气余热、控制优化 1 套 照明系统 LED 替换数量或智控方式。  LED + 智控、1320 盏、1860 盏 LED 与分区智控 开水器系统  分时控制与保温改造范围。    分时控制与保温改造、分时控制改造 空压机系统  变频改造台数或余热回收方案。  8 台变频与余热回收、余热与变频控制 6 台 光伏系统 光伏装机容量。 100kWp、180kWp 储能系统  储能电池容量。 100kWh、250kWh、320kWh 组合示例： 方案类型 投资项目示例 快速评估方案   光伏 100kWp、储能 100kWh、给水系统、照明系统 精准测算方案    光伏 100kWp、储能 250kWh、空调系统、锅炉系统、照明系统、开水器系统、空压机系统 综合能源方案   配电系统、给水系统、末端节水装置、空调系统、锅炉系统、照明系统、开水器系统、空压机系统、光伏 180kWp、储能 320kWh 说明： ● 精准测算方案通常包含更多系统设备项；快速评估方案可能仅包含部分核心系统。 ● 具体规模/规格由 AI 根据收资资料自动识别并生成，用户可在投资测算表中进行确认或调整。 ● 当方案尚未生成测算表时，该字段可展示为「待生成测算表」或空占位符。</p>
+<h3 id="42_1">4.2 收资管理</h3>
+<h4 id="421">4.2.1 收资列表</h4>
+<p>● 入口：左侧导航「方案专家」→「收资管理」。 ● 列表字段说明： 字段名称  说明  示例  备注 方案名称 该收资关联的方案名称。 浙江鞋业园快速评估方案 / 收资类型  当前收资的资料范围分类。    快速评估    标签展示：快速评估（蓝色）、精准测算（青色）。 收资状态    当前收资的处理状态。  已完成 标签展示：草稿、会话中、待完成、已完成。 方案状态   当前收资关联方案的生成进度。  未生成 标签展示：未生成、分析中、待测算确认、待表确认、交付物生成中、已生成。 收资人 负责本次收资的人员姓名。    王工  - 数据来源  本次收资资料的来源。  文件上传 / 小程序  Web 新增固定显示「文件上传」；小程序自动同步形成的草稿显示「小程序」。 最近提交时间    收资最后一次保存或提交的时间。 2026-06-18 09:12    精确到分钟。 操作   可对收资执行的快捷操作。    详情 / 编辑 / 继续会话 / 会话记录 / 删除 / 升级 仅草稿显示「编辑」；会话中和待完成状态显示「继续会话」；已完成收资不显示「编辑」，可查看只读会话记录。「完成收资」仅在会话内展示；收资列表不提供「派发收资」操作。 ● 收资详情仅通过操作列「详情」按钮进入。</p>
+<h4 id="422">4.2.2 搜索与筛选</h4>
+<p>● 关键字搜索：支持输入方案名称或收资人进行模糊匹配。 ● 收资类型筛选：下拉选择「全部 / 快速评估 / 精准测算」。 ● 类型提示：收资类型标签悬浮时展示对应适用条件和测算口径；筛选选择「快速评估」或「精准测算」后，页面提示该类型说明。 ● 收资状态筛选：下拉选择「全部 / 草稿 / 会话中 / 待完成 / 已完成」。 ● 方案状态筛选：下拉选择「全部 / 未生成 / 分析中 / 待测算确认 / 待表确认 / 交付物生成中 / 已生成」。 ● 重置：一键清空搜索关键字、收资类型筛选、收资状态筛选和方案状态筛选。</p>
+<h4 id="423">4.2.3 新增收资</h4>
+<p>● 点击「新增收资」展示下拉菜单：快速评估 / 精准测算。 ● 类型选择提示： ○ 快速评估：信息较少时使用，根据行业经验参数快速估算投资和收益。 ○ 精准测算：信息完整时使用，根据实际设备数据和产品配置规则计算投资和收益。 ○ 新增收资菜单在类型名称下直接展示对应说明；进入新增或编辑页面后，在页面副标题再次展示当前类型说明。 ● 根据选择进入对应的新增收资页面。 ● 表单结构： ○ 方案名称：填写本次收资后将生成的方案名称。 ○ 一次性上传全部资料：支持图片、Excel、Word 多文件上传，AI 自动识别归类。 ○ 按板块上传：根据收资类型展示对应资料板块。 ■ 快速评估：项目基础信息、能耗信息、建筑信息。 ■ 精准测算：在快速评估资料上增加配电系统、给水系统、末端节水装置、空调系统、锅炉系统、照明系统、开水器系统、空压机系统、光伏系统、储能系统。 ○ 每个板块支持下载模板、上传/更换/删除文件。 ● 提交时创建收资会话并触发 AI 校验： ○ 点击提交后立即进入收资会话，不进入独立 loading 页面。 ○ AI 在会话中以流式文本实时返回资料解析、识别、判断和完整性校验过程，不展示步骤列表或进度百分比。 ○ 收资校验过程中，AI 必须从用户提交的表单、文字、图片及附件中提取并结构化保存以下关键收资信息： ■ 项目所在省、项目所在市；省市分别保存，不合并为单个地址文本。 ■ 建筑面积，单位为平方米（㎡）。 ■ 建筑层数，单位为层。 ■ 是否已有或规划光伏装机容量；取值为“有 / 无”。选择“有”时同时提取光伏装机容量，单位为 kWp；选择“无”时容量为空。 ■ 年基准用电量，单位为 kWh/年。 ○ 同一字段在多份资料中存在不同值时，AI 不自行选择其中一个作为最终值，应在会话中列出冲突值并追问用户确认；用户确认后写入最新收资数据并重新校验。 ○ 关键收资信息无法识别、格式无效或未提供时，对应字段标记为“待补充”，并作为校验未通过项向用户追问；关键字段补齐前不显示「完成收资」。 ○ 数值字段需完成基础格式校验：建筑面积、光伏装机容量和年基准用电量必须大于 0，建筑层数必须为大于 0 的整数；单位不一致时先统一换算为规定单位再保存。 ○ 用户在会话中通过文字或文件补充关键字段后，AI 重新执行提取和校验，并使用最新确认值覆盖本次会话中的旧采用值；已完成收资仍遵循锁定规则，不允许直接修改。 ○ OpenClaw 识别用户补充或修正的信息并完成格式、单位及业务校验后，必须写入对应的结构化收资字段；不要求记录字段修改人、修改时间、消息来源等字段级修改信息。 ○ 非冲突信息可直接补录；补充信息与原始文件或现有结构化字段值不一致时，必须先在会话中提示差异，经用户确认后再更新对应字段。 ○ 会话消息保留用于历史查看；创建方案及后续方案分析必须读取已保存的结构化收资数据，不得仅依赖会话消息或 OpenClaw 的模型记忆。 ○ 任一结构化收资字段被补充或修正后，最近一次校验结果立即失效，系统必须使用更新后的完整结构化数据重新执行收资校验。 ○ 会话输入区提供文字输入、文件上传和语音转文字；语音识别结果先回填输入框，用户可编辑后发送。 ○ 支持上传图片、PDF、Word 和 Excel 文件；发送前显示附件标签并支持移除，发送后文件参与本轮收资校验。 ○ 校验未通过：AI 在会话中列出缺失或异常内容，用户直接回复补充；系统写入最新收资数据后重新校验。 ○ 校验通过：收资状态变为「待完成」，在消息区与聊天输入框之间显示固定的校验结果操作栏；左侧展示“最新收资校验已通过”和锁定提示，右侧展示「完成收资」，但不自动完成。 ○ 校验结果操作栏不属于 AI 消息，也不随消息滚动；聊天输入框仍固定在会话可视区域底部。 ○ 校验通过后用户继续补充或修改时，原通过结果立即失效，整条校验结果操作栏立即隐藏；AI 基于最新数据重新校验通过后再次显示。 ○ 用户点击「完成收资」并确认后，状态变为「已完成」，校验结果操作栏和聊天输入区同时隐藏，底部替换为“收资已完成，会话已结束”的只读提示；收资数据和会话转为只读，不能继续编辑或提问。 ○ 校验失败、中断和恢复均通过业务化会话消息反馈，不展示底层异常堆栈。 ○ 原型演示复现位置：Web 端「方案专家」→「收资管理」→「新增收资」下拉菜单。 ■ 校验成功复现：选择「快速评估」并提交，立即进入会话；AI 实时输出后校验通过，用户点击「完成收资」。 ■ 校验失败复现：选择「精准测算」并提交，立即进入会话；AI 返回缺失项，用户补充后重新校验并完成收资。 ● 支持保存草稿。</p>
+<h4 id="424">4.2.4 收资详情</h4>
+<p>● 返回按钮：返回收资列表。 ● 展示收资类型。 ● 收资信息板块：按分类展示已上传资料；可预览格式支持预览和下载，Excel 文件仅展示下载按钮。 ● 已创建且尚未完成的收资可从列表点击「继续会话」返回原会话；已完成收资显示「会话记录」且仅支持查看。 ● 缺失与补充要求（仅收资状态为草稿时展示）： ○ 列出缺失项所属板块、具体问题、影响说明。</p>
+<h4 id="425">4.2.5 编辑收资</h4>
+<p>● 仅草稿状态在收资列表中显示「编辑」并可进入收资编辑页面；已完成收资不显示「编辑」。 ● 编辑收资与新增收资使用一致的页面结构，按当前收资类型展示对应资料板块： ○ 快速评估：展示方案名称、一次性上传全部资料、项目基础信息、能耗信息、建筑信息。 ○ 精准测算：在快速评估板块上增加配电系统、给水系统、末端节水装置、空调系统、锅炉系统、照明系统、开水器系统、空压机系统、光伏系统、储能系统。 ● 方案名称可编辑。 ● 收资人、数据来源、投资模式等系统判断字段不在编辑页面展示。 ● 每个板块支持模板下载、文件上传、更换和删除。 ● 点击「提交收资」后创建会话并进入会话校验流程；提交后的补充和修正均在会话中完成。</p>
+<h4 id="426">4.2.6 升级精准测算收资</h4>
+<p>● 仅「快速评估」类型收资显示「升级」按钮。 ● 点击后进入升级页面： ○ 左侧：已录入的基础信息（只读展示，可更换/删除文件），并展示已上传的一次性上传文件入口。 ○ 右侧：需补充的精准测算收资板块（待上传状态），并展示待补充资料的一次性文件上传入口。 ○ 用户可通过一次性上传补充全部精准测算收资资料，也可继续按板块上传。 ● 上传补充资料后提交升级，立即进入收资会话；AI 实时输出校验结果，用户在会话中补充并主动完成。 ● 升级校验通过且用户完成收资后，该收资类型更新为「精准测算」；已有快速评估方案保持不变，方案管理不提供升级入口。 ● 已是精准测算收资的不可再次升级。</p>
+<h4 id="427">4.2.7 数据字段</h4>
+<p>字段  类型  说明 收资 ID    String  唯一标识，如 col-1。 收资名称  String  如「浙江鞋业园快速评估收资」。 方案名称    String  该收资将生成的方案名称。 收资类型   Enum    快速评估 / 精准测算。 收资状态   Enum    草稿 / 会话中 / 待完成 / 已完成。 会话状态  Enum    未创建 / 进行中 / 校验通过 / 已关闭。 收资人 String  负责收资的人员。 方案状态   Enum    未生成 / 分析中 / 待测算确认 / 待表确认 / 交付物生成中 / 已生成。 数据来源   Enum    手动上传。 最近提交时间    DateTime    收资更新时间。 收资等级    String  如「可生成快速评估方案」。 项目所在省 String  AI 在收资校验过程中提取的省级行政区名称；无法识别时为空并进入待补充项。 项目所在市 String  AI 在收资校验过程中提取的地级市名称；无法识别时为空并进入待补充项。 建筑面积    Number  AI 提取并统一换算后的建筑面积，单位为㎡，取值大于 0。 建筑层数  Integer AI 提取的建筑层数，单位为层，取值为大于 0 的整数。 是否有光伏装机容量  Enum    有 / 无；无法判断时为空并进入待补充项。 光伏装机容量    Number  “是否有光伏装机容量”为“有”时必填，单位为 kWp，取值大于 0；为“无”时为空。 年基准用电量   Number  AI 提取并统一换算后的年度基准用电量，单位为 kWh/年，取值大于 0。 收资版本号 Integer 用户完成收资时生成的版本编号；升级收资时生成新版本，不覆盖历史版本。 收资快照 ID  String  用户完成收资时生成的不可变快照唯一标识。 收资快照   Object  包含原始收资数据，以及会话中已经确认并写入结构化字段的补充、修正信息。 收资板块    Array   各板块标题、描述、已上传文件列表。 缺失项   Array   缺失板块、缺失内容、影响说明。</p>
+<h4 id="428">4.2.8 业务规则</h4>
+<p>● 快速评估收资仅包含项目基础、能耗、建筑三类资料。 ● 精准测算收资需补充全部系统设备资料。 ● 省、市、建筑面积、建筑层数、光伏装机情况和年基准用电量属于收资校验的关键结构化字段；存在缺失、无效或冲突且未经用户确认时，收资校验不得通过。 ● “是否有光伏装机容量”为“有”时，必须同时存在有效容量；为“无”时不得写入默认容量。该字段描述收资资料中的光伏容量信息，不代表方案阶段是否建设光伏。 ● 收资状态为「草稿」时必须展示缺失项列表。 ● 已完成收资的数据、详情和会话均只读，操作列不显示「编辑」。 ● 用户点击「完成收资」后，系统基于最新校验通过的结构化收资数据生成不可变收资快照，并记录收资版本号和收资快照 ID。 ● 已完成快照不得直接修改；后续升级收资时生成新的收资版本和快照，不覆盖历史快照。 ● 创建方案只能选择已完成且存在有效快照的收资；方案创建时必须保存关联收资 ID、关联收资版本号和关联收资快照 ID。 ● 历史方案始终引用创建时绑定的收资快照，不随关联收资后续升级自动变化。 ● 方案状态非「未生成」的收资不可删除。 ● 升级精准测算收资时保留已录入的基础信息，仅补充新增板块。 ● 收资升级不会自动覆盖既有快速评估方案；方案管理不提供升级操作，如需精准测算方案，应通过新增方案选择升级后已完成的精准测算收资。</p>
+<h2 id="d0-5-openclaw">5. OpenClaw 长任务与会话输出</h2>
+<h3 id="51">5.1 需求背景</h3>
+<p>目前平台调用 OpenClaw 执行方案规划任务时，平台采用同步等待方式获取执行结果。 在实际使用过程中，OpenClaw 可能由于模型超时、执行中断、工具异常、网络异常等原因导致任务无法正常完成，但平台无法及时感知任务状态，只能持续等待 OpenClaw 返回。 主要存在以下问题：</p>
+<ol>
+<li>
+<p>用户无法了解当前任务执行到哪一步；</p>
+</li>
+<li>
+<p>OpenClaw 中断后，平台仍然显示「生成中」，用户误认为系统仍在正常运行；</p>
+</li>
+<li>
+<p>已完成的中间结果无法保存，只能重新执行整个任务；</p>
+</li>
+<li>
+<p>用户无法主动继续执行或重新执行任务；</p>
+</li>
+<li>
+<p>系统异常信息直接暴露，用户体验较差。 因此，需要建设 Agent 任务状态管理机制，实现平台对 OpenClaw 执行状态的实时感知和异常处理。</p>
+</li>
+</ol>
+<h3 id="52">5.2 适用范围</h3>
+<p>本需求适用于所有由 OpenClaw 执行的长任务，包括但不限于： ● 收资完整性校验； ● 投资测算； ● 交付物生成。</p>
+<h3 id="53">5.3 业务流程</h3>
+<p>阶段 1：关键字段提取与数据完整性校验 收资文件上传 → 1. 文件解析 → 2. 提取省市、建筑面积、建筑层数、光伏装机情况及容量、年基准用电量 → 3. 完整性与格式校验 → 通过 / 追问补充。 阶段 2：投资收益测算与生成投资测算表 结构化收资数据 → 1. 场景适用性判断 → 2. 设备配置规则匹配 → 3. 产品报价匹配 → 4. 默认商务参数测算并返回10年现金流、IRR和投资回报年限 → 5. 用户设置支付比例和运维费 → 6. 重新测算并返回新结果 → 7. 用户生成投资测算表 → 8. 投资测算表初稿生成 → 9. 投资测算表终稿生成； 阶段 3：生成交付物文件</p>
+<ol>
+<li>方案简报、完整方案、方案PPT 生成。</li>
+</ol>
+<h3 id="54">5.4 会话内实时过程输出</h3>
+<p>● 收资校验继续在收资会话中实时输出；方案分析、投资测算和交付物生成在继续生成页展示业务化 loading、结果、失败和重试状态。 ● 前端按服务端返回顺序持续追加或更新 AI 消息，让用户直接看到资料读取、判断、补充、测算和文件生成过程。 ● 页面不展示 NodeID、步骤列表、进度百分比以及「未开始/进行中/已完成」节点状态。 ● AI 正在返回时仅在当前消息末尾展示轻量的「AI 正在处理」状态，返回完成后自动消失。 ● 任务结果以普通消息、确认卡、参数卡或文件卡片呈现；用户无需等待页面跳转。 阶段 1 ： NodeID   Node名称  Executor    Next N01    文件解析    Backend N02 N02 关键收资字段提取与完整性校验  OpenClaw    END 阶段 2 ： NodeID   Node名称  Executor    Next N03    场景适用性判断 OpenClaw    N04 N04 设备配置规则匹配    OpenClaw    N05 N05 产品报价匹配  OpenClaw    N06 N06 默认商务参数投资收益测算    OpenClaw    等待用户设置商务参数或生成投资测算表 N07  按用户商务参数重新测算 OpenClaw    等待用户核对或生成投资测算表 N08  投资测算表初稿生成   OpenClaw    N09 N09 投资测算表终稿生成   Backend END 阶段 3： NodeID    Node名称  Executor    Next N10    方案简报、完整方案、方案PPT 生成  Backend END</p>
+<h3 id="55-openclaw">5.5 OpenClaw 上下文组装与恢复</h3>
+<p>● 每次调用 OpenClaw 时，后端必须重新组装并传入当前任务所需上下文，包括关联收资快照、方案最新结构化参数、最新有效测算结果和待确认事项；方案管理不传入会话摘要或历史消息。 ● 方案任务采用“持久化阶段＋结构化状态＋最新有效结果”的方式恢复；收资长会话仍采用“结构化状态＋会话摘要＋近期消息”的方式恢复。 ● 长任务状态必须保存当前阶段、节点状态、中间结果版本和关联收资快照 ID；发生中断后，以这些持久化数据为依据从当前节点或最近成功节点恢复。 ● 数据库中的结构化数据和不可变收资快照是业务事实来源；OpenClaw 模型上下文仅用于当前分析和推理，不作为跨会话数据存储。 ● 快照缺失、关联版本不一致或快照读取失败时，不得启动或继续 OpenClaw 方案分析；前端通过业务化会话消息提示用户重新加载，仍无法恢复时提示联系管理员。</p>
+<h3 id="56">5.6 中断处理</h3>
+<p>如果 OpenClaw 执行节点时读取到会话状态为“in  progress”，步骤没有进行下一步判定为中断： 提示词：继续； ● 收资任务在当前会话追加恢复消息；方案任务在继续生成页展示“任务暂时中断，正在尝试恢复”的业务化状态； ● 平台记录中断重连节点、发生阶段、发生时间和异常摘要； ● 平台保留已完成节点的中间结果； ● 重连成功后，从当前节点或最近可恢复节点继续执行，并继续流式输出； ● 重连失败时保留业务化提示和已完成的中间结果，由系统继续执行恢复策略； ● 收资会话保留中断和恢复消息；继续生成页保留当前恢复状态及重试入口； ● 面向用户的提示使用业务化文案，不直接暴露底层异常堆栈。</p>
+<h3 id="58">5.8 原型复现位置</h3>
+<p>● 收资完整性校验：Web 端「方案专家」→「收资管理」→「新增收资」→ 点击「提交收资」后直接进入收资会话。 ● 投资测算：Web 端「方案专家」→「方案管理」→「新增方案」→ 创建并进入继续生成页 → 调整参数或重新测算 → 点击「生成投资测算表」。 ● 交付物生成：在继续生成页确认投资测算表并查看生成进度；完成后进入独立方案详情页展示方案简报、完整方案和方案PPT。 ● 数量配置备注：投资测算表生成后，在新增方案或继续生成方案的测算结果区域中展示；方案详情投资测算表不展示该列。</p>
+<h1 id="_4">附录</h1>
+<h2 id="d0-_5">相关文件</h2>
+<p>● prototype/index.html：Web 原型唯一页面源文件，内嵌页面结构、统一 UI 样式、导航及无障碍交互增强和业务演示逻辑。</p></section><section class="doc" id="doc-1"><div class="doc-head"><div class="doc-line" style="--c:#0e9f6e"><span class="dot"></span>光储测算</div><h1>光伏配置储能功能需求</h1><p class="doc-desc">项目信息、负荷与光伏曲线、参数配置、收益测算与导出</p><p class="doc-meta">34 KB　14 节　约 11,321 字　3 张流程图</p></div><h2 id="d1-1">1. 需求背景</h2>
+<p>针对已建设或计划建设光伏系统的项目，需要结合项目负荷、光伏出力、变压器容量及电价等信息，对项目的储能配置需求进行分析，并给出合理的储能功率及储能容量建议。</p>
+<p>当前用户通常需要自行根据负荷曲线、光伏容量和变压器容量判断储能配置，分析过程较复杂，且难以直观说明“为什么推荐该容量”。因此，需要提供光伏配储辅助决策功能，通过曲线拟合、约束分析和结果解释，帮助用户快速完成储能初步配置。</p>
+<p>同时，系统提供储能型号库，用于维护实际储能产品的功率、容量和价格等信息，并将理论推荐配置与实际产品进行匹配。</p>
+<h2 id="d1-2">2. 产品目标</h2>
+<p>本功能主要解决以下问题：</p>
+<ol>
+<li>
+<p>根据项目基础信息、负荷曲线、光伏出力曲线、变压器容量、购电电价及光伏上网条件，分析项目的储能配置空间。</p>
+</li>
+<li>
+<p>推荐合理的储能功率（kW）和储能容量（kWh），而非仅给出单一容量值。</p>
+</li>
+<li>
+<p>对推荐结果给出可解释的依据，让用户能够理解储能容量及功率的来源。</p>
+</li>
+<li>
+<p>通过曲线直观展示储能的可充、可放空间，以及配置储能前后变压器负荷的变化。</p>
+</li>
+<li>
+<p>通过储能型号库，将理论推荐结果与实际储能产品及价格进行匹配。</p>
+</li>
+<li>
+<p>基于推荐型号、设备数量及参考价格计算储能设备总成本。</p>
+</li>
+<li>
+<p>结合实际充放电策略、购售电价、循环寿命及容量衰退，测算项目逐年收益。</p>
+</li>
+</ol>
+<h2 id="d1-3">3. 功能范围</h2>
+<p>本期功能分为两个主要模块：</p>
+<h3 id="31">3.1 光伏配储分析与推荐</h3>
+<p>用户录入项目信息及相关曲线数据后，系统分析储能可充放空间，并给出推荐储能配置及推荐原因。</p>
+<h3 id="32">3.2 储能型号库</h3>
+<p>维护实际储能产品信息，并根据配储分析得到的理论配置推荐适配型号。</p>
+<h2 id="d1-4">4. 总体业务流程</h2>
+<figure class="fig" data-fig="new1"><div class="fig-hd"><b>图 1</b><span>总体业务流程</span><i>依据第 4 章 · 原 13 步文字流程转为图形</i></div><div class="fig-body"><div class="fig-svg" style="--w:580px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 724" role="img"><title>总体业务流程</title><line x1="26" y1="38" x2="26" y2="686" stroke="#cfe1f8" stroke-width="1.5"/><text x="52" y="22" font-size="11.5" fill="#8b97a9" font-family="-apple-system,PingFang SC,sans-serif">阶段一　数据录入</text><rect x="52" y="42" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="62" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">项目基础信息</text><circle cx="26" cy="62" r="10" fill="#1283ff"/><text x="26" y="62" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">1</text><rect x="52" y="92" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="112" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">负荷曲线（15 分钟粒度）</text><circle cx="26" cy="112" r="10" fill="#1283ff"/><text x="26" y="112" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">2</text><rect x="52" y="142" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="162" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">光伏容量与出力预测</text><circle cx="26" cy="162" r="10" fill="#1283ff"/><text x="26" y="162" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">3</text><rect x="52" y="192" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="212" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">变压器容量及相关约束</text><circle cx="26" cy="212" r="10" fill="#1283ff"/><text x="26" y="212" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">4</text><rect x="52" y="242" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="262" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">电价信息及分时时段</text><circle cx="26" cy="262" r="10" fill="#1283ff"/><text x="26" y="262" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">5</text><rect x="52" y="292" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="312" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">光伏是否允许上网及上网电价</text><circle cx="26" cy="312" r="10" fill="#1283ff"/><text x="26" y="312" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">6</text><text x="52" y="346" font-size="11.5" fill="#8b97a9" font-family="-apple-system,PingFang SC,sans-serif">阶段二　计算与测算</text><rect x="52" y="366" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="386" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">拟合负荷曲线与光伏出力曲线</text><circle cx="26" cy="386" r="10" fill="#1283ff"/><text x="26" y="386" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">7</text><rect x="52" y="416" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="436" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">分析变压器负载情况</text><circle cx="26" cy="436" r="10" fill="#1283ff"/><text x="26" y="436" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">8</text><rect x="52" y="466" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="486" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">分析储能可充空间 / 可放空间</text><circle cx="26" cy="486" r="10" fill="#1283ff"/><text x="26" y="486" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">9</text><rect x="52" y="516" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="536" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">计算推荐储能功率 + 储能容量</text><circle cx="26" cy="536" r="10" fill="#1283ff"/><text x="26" y="536" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">10</text><rect x="52" y="566" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="586" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">计算设备总成本</text><circle cx="26" cy="586" r="10" fill="#1283ff"/><text x="26" y="586" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">11</text><rect x="52" y="616" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="636" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">结合循环次数、衰退率及运行策略测算逐年收益</text><circle cx="26" cy="636" r="10" fill="#1283ff"/><text x="26" y="636" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">12</text><rect x="52" y="666" width="520" height="40" rx="7" fill="#f2f7ff" stroke="#b9d4f7" stroke-width="1"/><text x="66" y="686" font-size="13" fill="#1b2a41" dominant-baseline="central" font-family="-apple-system,PingFang SC,sans-serif">展示投资成本及年度收益</text><circle cx="26" cy="686" r="10" fill="#1283ff"/><text x="26" y="686" font-size="11" fill="#ffffff" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="-apple-system,PingFang SC,sans-serif">13</text></svg></div></div><div class="fig-ft"><span class="fig-size">580 × 724 px</span><button class="fig-btn" data-act="zoom" type="button">全屏查看</button></div></figure>
+<h2 id="d1-5">5. 项目信息录入</h2>
+<h3 id="51">5.1 基础信息</h3>
+<p>用户创建配储分析任务后，需要录入项目相关基础信息。</p>
+<p>录入页面字段应与当前原型保持一致，包括：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>信息类别</th>
+<th>字段</th>
+<th>必填性</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目基础信息</td>
+<td>项目名称</td>
+<td>必填</td>
+<td>用于区分不同项目</td>
+</tr>
+<tr>
+<td>项目基础信息</td>
+<td>项目地址</td>
+<td>必填</td>
+<td>按国家、省份、市三级选择，用于确定项目所在地及时区</td>
+</tr>
+<tr>
+<td>变压器信息</td>
+<td>变压器总容量</td>
+<td>必填</td>
+<td>单位 kVA；填写当前供电区域内可共同承担负荷的变压器额定容量之和</td>
+</tr>
+<tr>
+<td>变压器信息</td>
+<td>负载率上限</td>
+<td>选填</td>
+<td>单位 %，取值 0–100；未录入时按 70% 的负载率进行约束</td>
+</tr>
+<tr>
+<td>投资与配储信息</td>
+<td>投资年限</td>
+<td>必填</td>
+<td>单位年；从 5、8、10、15、20、25 年中选择</td>
+</tr>
+<tr>
+<td>投资与配储信息</td>
+<td>储能增长步长</td>
+<td>必填</td>
+<td>单位 kWh，必须大于 0；用于生成不同储能容量方案的递增步长</td>
+</tr>
+<tr>
+<td>投资与配储信息</td>
+<td>配储目的</td>
+<td>必填</td>
+<td>单选：投资者收益最大、提高光伏消纳率、峰谷套利</td>
+</tr>
+<tr>
+<td>电价信息</td>
+<td>电价</td>
+<td>必填</td>
+<td>可选择系统电价模板，或手动输入全年统一电价</td>
+</tr>
+<tr>
+<td>负荷信息</td>
+<td>历史负荷曲线</td>
+<td>必填</td>
+<td>上传 xls、xlsx 或 csv 文件，数据粒度为 15 分钟</td>
+</tr>
+</tbody>
+</table></div>
+<p>光伏信息、光伏上网信息及储能经济性参数的具体字段和条件规则见后续对应章节。</p>
+<h3 id="52">5.2 曲线数据导入与全年补全</h3>
+<h4 id="521">5.2.1 导入范围与完整月要求</h4>
+<p>用电负荷和用户上传的光伏出力曲线均不强制要求覆盖完整自然年，但各自至少应包含一个完整自然月的连续 15 分钟数据。系统应支持上传 1 个月、3 个月、6 个月等部分月份数据，也应支持完整 12 个月的数据。</p>
+<p>完整自然月应从当月 1 日 00:00 连续至月末最后一日 23:45，中间不得缺点。不同月份的标准点数如下：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>自然月天数</th>
+<th style="text-align: right;">15 分钟数据点数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>28 天</td>
+<td style="text-align: right;">2688</td>
+</tr>
+<tr>
+<td>29 天</td>
+<td style="text-align: right;">2784</td>
+</tr>
+<tr>
+<td>30 天</td>
+<td style="text-align: right;">2880</td>
+</tr>
+<tr>
+<td>31 天</td>
+<td style="text-align: right;">2976</td>
+</tr>
+</tbody>
+</table></div>
+<p>允许整月缺失。不完整月份不参与全年曲线拟合，并应在导入结果中列为“排除月份”。排除无效或不完整月份后，仍必须至少存在一个完整有效月份，否则不允许开始测算。</p>
+<h4 id="522">5.2.2 文件解析与时间戳规则</h4>
+<p>系统不强制限制上传文件的文件名、工作表名称、表头名称和字段顺序。只要能从文件中提取时间戳以及对应的“有功功率”或“功率”数据，即可进入标准化和校验流程。功率数据应统一换算为 kW，单位无法识别时不得自动猜测。</p>
+<p>源文件时间戳必须符合以下要求：</p>
+<ol>
+<li>
+<p>每条记录必须包含完整日期和时间，不接受仅包含时分的数据。</p>
+</li>
+<li>
+<p>支持 Excel 日期时间值及常见的年月日、时分秒文本格式，但解析后必须能确定唯一时点。</p>
+</li>
+<li>
+<p>分钟只能为 00、15、30、45，秒必须为 00。</p>
+</li>
+<li>
+<p>源记录必须按时间严格递增，系统不自动排序。</p>
+</li>
+<li>
+<p>不得存在重复时间戳；完整月内相邻记录必须严格间隔 15 分钟。</p>
+</li>
+<li>
+<p>同一项目的用电负荷与光伏出力数据必须使用同一项目所在地时区。文件未携带时区时，按项目所在地时区解析。</p>
+</li>
+</ol>
+<h4 id="523">5.2.3 缺失月份补全逻辑</h4>
+<p>通过校验的已上传月份必须保留原始 15 分钟数据，不对原始月份重新拟合。当上传数据完整覆盖 12 个月时，直接使用原始曲线进行测算。</p>
+<p>当存在整月缺失时，不得对相邻月份进行线性插值，也不引入月度电量账单、季节系数或辐照度数据，按以下方式补全：</p>
+<ul>
+<li>
+<p><strong>用电负荷：</strong> 使用全部完整有效样本月的原始数据，分别计算“工作日”和“非工作日”的 96 点平均日负荷曲线。根据目标年度日历判断缺失月份中每一天的类型，使用对应的平均日曲线填充。</p>
+</li>
+<li>
+<p><strong>光伏出力：</strong> 使用全部完整有效样本月的原始数据，计算 96 点平均日光伏出力曲线，并使用该曲线填充缺失月份中的每一天。</p>
+</li>
+</ul>
+<p>补全后应生成完整目标自然年的 15 分钟曲线：平年 35040 点，闰年 35136 点。全年电量应按每个功率点乘以 0.25 小时后累加，不得使用“单月电量 × 12”计算。</p>
+<h4 id="524">5.2.4 校验结果与失败提示</h4>
+<p>系统应在一次校验中返回当前可识别的全部问题，不应在首个错误处终止。用电负荷和光伏出力的错误应分开展示。每条错误应包含文件类型、工作表、行号或时间范围、失败原因及修正建议。同一类型错误最多展示前 20 条，并同时显示该类错误总数。校验失败后应保留用户已录入的其他表单内容。</p>
+<p>校验失败时应按具体规则输出对应原因，至少包括：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>校验场景</th>
+<th>用户提示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件无法读取</td>
+<td>文件无法读取，请检查文件是否损坏或更换可读取的文件后重试。</td>
+</tr>
+<tr>
+<td>未识别到时间字段</td>
+<td>未识别到时间列，请确保文件中包含完整日期和时间。</td>
+</tr>
+<tr>
+<td>未识别到功率字段</td>
+<td>未识别到有功功率或功率列，请检查数据列内容。</td>
+</tr>
+<tr>
+<td>时间戳无法解析</td>
+<td>存在无法识别的时间，请使用完整且一致的日期时间格式。</td>
+</tr>
+<tr>
+<td>时间戳缺少日期</td>
+<td>时间数据仅包含时分，请补充完整年、月、日信息。</td>
+</tr>
+<tr>
+<td>时间未严格递增</td>
+<td>时间顺序异常，请按时间升序整理源文件后重新上传。</td>
+</tr>
+<tr>
+<td>存在重复时间戳</td>
+<td>存在重复时点，请确保每个 15 分钟时点仅保留一条记录。</td>
+</tr>
+<tr>
+<td>非 15 分钟时点</td>
+<td>存在非 15 分钟整点数据，时间的分钟必须为 00、15、30 或 45，秒必须为 00。</td>
+</tr>
+<tr>
+<td>完整月内存在断点</td>
+<td>该月存在缺失的 15 分钟时点，已作为不完整月份排除，请补齐数据后重新上传。</td>
+</tr>
+<tr>
+<td>无完整月份</td>
+<td>未识别到完整自然月数据，请至少上传一个从月初 00:00 至月末 23:45 连续的自然月。</td>
+</tr>
+<tr>
+<td>完整月点数异常</td>
+<td>该月数据点数与自然月应有点数不一致，请检查缺失或多余记录。</td>
+</tr>
+<tr>
+<td>功率值非法</td>
+<td>存在空值或非数值功率，请补充有效功率数据。</td>
+</tr>
+<tr>
+<td>功率单位无法识别</td>
+<td>无法确定功率单位，请在表头或文件说明中标明 W、kW 或 MW。</td>
+</tr>
+<tr>
+<td>存在无说明的负功率</td>
+<td>存在负功率数据，请确认数据正负号含义并提供说明。</td>
+</tr>
+<tr>
+<td>时区不一致</td>
+<td>用电负荷与光伏出力的时区不一致，请统一为项目所在地时区后重新上传。</td>
+</tr>
+</tbody>
+</table></div>
+<p>校验成功后，导入结果应分别展示识别到的时间字段、功率字段、功率单位、数据时间范围、有效月份、排除月份、有效数据点数及缺失月份处理方式。</p>
+<h3 id="53">5.3 电价信息</h3>
+<p>为支持削峰填谷、峰谷套利及后续综合经济性分析，项目应支持录入电价信息。电价不仅用于结果展示，还应参与储能充放电策略及配置推荐。</p>
+<p>建议字段包括：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>MVP要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电价类型</td>
+<td>单一电价 / 分时电价</td>
+<td>必填</td>
+</tr>
+<tr>
+<td>峰时电价</td>
+<td>元/kWh</td>
+<td>分时电价时必填</td>
+</tr>
+<tr>
+<td>平时电价</td>
+<td>元/kWh</td>
+<td>分时电价时必填</td>
+</tr>
+<tr>
+<td>谷时电价</td>
+<td>元/kWh</td>
+<td>分时电价时必填</td>
+</tr>
+<tr>
+<td>尖峰电价</td>
+<td>元/kWh</td>
+<td>有尖峰时段时填写</td>
+</tr>
+<tr>
+<td>电价时段</td>
+<td>配置峰、平、谷、尖峰对应的起止时间</td>
+<td>分时电价时必填</td>
+</tr>
+<tr>
+<td>基本电费计费方式</td>
+<td>按容量 / 按需量</td>
+<td>可选或两个都不选</td>
+</tr>
+<tr>
+<td>需/容量电价</td>
+<td>元/kW·月</td>
+<td>降低需量场景使用，可选</td>
+</tr>
+<tr>
+<td>以上信息都不需要填写，只要选择了电价模板即可，系统中有配置好的电价模板，电价模板中包含这些信息。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="54">5.4 光伏信息</h3>
+<p>光伏信息在录入页中独立成组，按“基础参数”、“光伏出力曲线”和“上网条件”的顺序展示。</p>
+<h4 id="541">5.4.1 光伏基础参数与出力曲线</h4>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填性</th>
+<th>取值/单位</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>光伏类型</td>
+<td>必填</td>
+<td>小型户用 / 中型工商业 / 大型地面光伏 / 大型水面漂浮光伏</td>
+<td>从预置类型中单选</td>
+</tr>
+<tr>
+<td>光伏装机容量</td>
+<td>必填</td>
+<td>kWp，必须大于 0</td>
+<td>用于光伏出力分析和预测生成</td>
+</tr>
+<tr>
+<td>光伏组件方位角</td>
+<td>选填</td>
+<td>0–360°</td>
+<td>用于补充描述组件朝向</td>
+</tr>
+<tr>
+<td>光伏组件倾角</td>
+<td>选填</td>
+<td>0–90°</td>
+<td>用于补充描述组件安装倾角</td>
+</tr>
+<tr>
+<td>光伏出力曲线来源</td>
+<td>必填</td>
+<td>预测生成 / 上传已有曲线</td>
+<td>默认选择“预测生成”</td>
+</tr>
+<tr>
+<td>光伏出力曲线文件</td>
+<td>条件必填</td>
+<td>xls / xlsx / csv</td>
+<td>选择“上传已有曲线”时显示并必填，具体数据要求见 5.2 节</td>
+</tr>
+</tbody>
+</table></div>
+<p>选择“预测生成”时，页面不展示文件上传控件，系统根据光伏装机容量等已录入信息生成预测曲线。选择“上传已有曲线”时，展示上传/更换文件控件；未上传文件时只能保存草稿，不得开始测算。</p>
+<h4 id="542">5.4.2 光伏上网信息</h4>
+<p>光伏是否允许上网及上网电价会直接影响富余光伏的处理方式和储能配置经济性，因此应作为配储分析的核心输入条件。</p>
+<p>建议字段包括：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>MVP要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>光伏是否允许上网</td>
+<td>是 / 否，用于判断富余光伏是否允许反送电网</td>
+<td>必填</td>
+</tr>
+<tr>
+<td>上网电价</td>
+<td>富余光伏上网结算价格，单位元/kWh</td>
+<td>允许上网时必填，不允许上网不显示</td>
+</tr>
+<tr>
+<td>上网功率限制</td>
+<td>允许反送电网的最大功率，单位kW</td>
+<td>允许上网时选填，不允许上网不显示</td>
+</tr>
+</tbody>
+</table></div>
+<p>分析逻辑应区分以下两种情况：</p>
+<p><strong>不允许光伏上网：</strong> 当光伏出力大于项目负荷时，富余光伏若无法被储能吸收则形成弃光。系统应将“禁止反送”作为运行硬约束，优先分析储能吸收富余光伏所需的充电功率和容量。</p>
+<p><strong>允许光伏上网：</strong> 富余光伏可以直接上网，也可以先储存后用于项目负荷。系统应结合上网电价、购电电价及储能充放电效率，判断富余光伏直接上网与储能后自用的相对经济价值，并将其作为储能配置和运行策略的依据。</p>
+<p>其中，“是否允许光伏上网”属于运行约束，“上网电价”属于经济性参数，两者应分别参与分析。</p>
+<h3 id="55">5.5 储能经济性参数</h3>
+<p>录入页应提供独立的“储能经济性参数”区域，用于测算储能收益、运行寿命、逐年容量及期末价值。各参数均预置系统默认值，用户可根据项目实际情况修改；其中“储能单位造价”为必填项，其余参数不作为开始测算前需要手动录入的必填项。</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>单位/范围</th>
+<th style="text-align: right;">默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>放电深度</td>
+<td>0–100%</td>
+<td style="text-align: right;">90%</td>
+<td>限制储能每次可释放的有效容量</td>
+</tr>
+<tr>
+<td>交流侧往返效率</td>
+<td>0–100%</td>
+<td style="text-align: right;">90%</td>
+<td>反映储能充放电全过程的电量损耗</td>
+</tr>
+<tr>
+<td>年运行天数</td>
+<td>0–366 天</td>
+<td style="text-align: right;">330 天</td>
+<td>扣除检修日、异常停运日等不运行日期</td>
+</tr>
+<tr>
+<td>储能单位造价</td>
+<td>元/kWh，必填且大于 0</td>
+<td style="text-align: right;">1200 元/kWh</td>
+<td>用于计算储能设备投资成本；用户清空或录入非正数时不得提交测算</td>
+</tr>
+<tr>
+<td>储能年运维费率</td>
+<td>0–100%</td>
+<td style="text-align: right;">2%</td>
+<td>用于计算每年运维费用</td>
+</tr>
+<tr>
+<td>储能年容量衰减</td>
+<td>0–100%/年</td>
+<td style="text-align: right;">2%/年</td>
+<td>按循环衰减用于逐年可用容量测算</td>
+</tr>
+<tr>
+<td>最低容量保持率</td>
+<td>0–100%</td>
+<td style="text-align: right;">80%</td>
+<td>作为容量衰减下限，到限后按更换处理</td>
+</tr>
+<tr>
+<td>储能最大循环次数</td>
+<td>次，不小于 0</td>
+<td style="text-align: right;">6000 次</td>
+<td>用于判断循环寿命上限</td>
+</tr>
+<tr>
+<td>期末残值率</td>
+<td>0–100%</td>
+<td style="text-align: right;">5%</td>
+<td>用于计算测算期末的设备回收价值</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有百分比类字段支持至少 1 位小数。当用户未填写储能单位造价，或任一参数超出规定范围、不是有效数值时，系统应就地提示并不得提交测算。</p>
+<figure class="fig is-tall" data-fig="new2"><div class="fig-hd"><b>图 2</b><span>曲线导入、补全与可充可放空间</span><i>依据 5.2.1、5.2.3、6.2、6.3、6.4 节</i></div><div class="fig-body"><div class="fig-svg" style="--w:383px"><svg id="mermaid-1796722254764" width="" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="" viewBox="-8 -8 319.3671875 997" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796722254764{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;fill:#1b2a41;}#mermaid-1796722254764 .error-icon{fill:#ffffff;}#mermaid-1796722254764 .error-text{fill:#000000;stroke:#000000;}#mermaid-1796722254764 .edge-thickness-normal{stroke-width:2px;}#mermaid-1796722254764 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796722254764 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796722254764 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796722254764 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796722254764 .marker{fill:#8ea6c4;stroke:#8ea6c4;}#mermaid-1796722254764 .marker.cross{stroke:#8ea6c4;}#mermaid-1796722254764 svg{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;}#mermaid-1796722254764 .label{font-family:-apple-system,PingFang SC,sans-serif;color:#1b2a41;}#mermaid-1796722254764 .cluster-label text{fill:#000000;}#mermaid-1796722254764 .cluster-label span,#mermaid-1796722254764 p{color:#000000;}#mermaid-1796722254764 .label text,#mermaid-1796722254764 span,#mermaid-1796722254764 p{fill:#1b2a41;color:#1b2a41;}#mermaid-1796722254764 .node rect,#mermaid-1796722254764 .node circle,#mermaid-1796722254764 .node ellipse,#mermaid-1796722254764 .node polygon,#mermaid-1796722254764 .node path{fill:#f2f7ff;stroke:#b9d4f7;stroke-width:1px;}#mermaid-1796722254764 .flowchart-label text{text-anchor:middle;}#mermaid-1796722254764 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796722254764 .node .label{text-align:center;}#mermaid-1796722254764 .node.clickable{cursor:pointer;}#mermaid-1796722254764 .arrowheadPath{fill:#0b0b0b;}#mermaid-1796722254764 .edgePath .path{stroke:#8ea6c4;stroke-width:2.0px;}#mermaid-1796722254764 .flowchart-link{stroke:#8ea6c4;fill:none;}#mermaid-1796722254764 .edgeLabel{background-color:#ffffff;text-align:center;}#mermaid-1796722254764 .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#mermaid-1796722254764 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#mermaid-1796722254764 .cluster rect{fill:#f8fbff;stroke:#cfe1f8;stroke-width:1px;}#mermaid-1796722254764 .cluster text{fill:#000000;}#mermaid-1796722254764 .cluster span,#mermaid-1796722254764 p{color:#000000;}#mermaid-1796722254764 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,PingFang SC,sans-serif;font-size:12px;background:#ffffff;border:1px solid hsl(0, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796722254764 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1b2a41;}#mermaid-1796722254764 :root{--mermaid-font-family:-apple-system,PingFang SC,sans-serif;}</style><g><marker id="mermaid-1796722254764_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254764_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254764_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254764_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254764_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254764_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M43,26L43,48L74.312,67.227" id="L-L-V-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-L LE-V" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M157,26L157,48L125.688,67.227" id="L-P-V-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-P LE-V" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M100,96L100,118L100.382,135.201" id="L-V-M-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-V LE-M" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M77.587,229.587L39.75,283L39.75,351.7" id="L-M-E-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-M LE-E" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M123.413,229.587L160.25,283L160.666,309.201" id="L-M-D-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-M LE-D" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M134.827,400.577L85.266,457L85.266,482.7" id="L-D-K-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-D LE-K" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M186.673,400.577L235.234,457L235.234,482.7" id="L-D-F-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-D LE-F" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M85.266,514L85.266,536L127.596,555.758" id="L-K-Y-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-Y" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M235.234,514L235.234,536L192.904,555.758" id="L-F-Y-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-F LE-Y" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M160.25,584L160.25,606L160.25,622.7" id="L-Y-T-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Y LE-T" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M160.25,654L160.25,676L160.632,693.201" id="L-T-O-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-T LE-O" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M138.832,801.582L109.75,854L109.75,879.7" id="L-O-S-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-S" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M182.668,801.582L210.75,854L210.75,879.7" id="L-O-U-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-O LE-U" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M109.75,911L109.75,933L137.137,951.981" id="L-S-R-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-S LE-R" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path><path d="M210.75,911L210.75,933L183.363,951.981" id="L-U-R-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-U LE-R" style="fill:none;" marker-end="url(#mermaid-1796722254764_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(39.75, 283)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(160.25, 283)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(85.265625, 457)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(235.234375, 457)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(109.75, 854)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">是</span></div></foreignObject></g></g><g class="edgeLabel" transform="translate(210.75, 854)"><g class="label" transform="translate(-6.5, -9)"><foreignObject width="13" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel">否</span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="node default default flowchart-label" id="flowchart-L-130" data-node="true" data-id="L" transform="translate(43, 13)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">上传负荷曲线</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-V-131" data-node="true" data-id="V" transform="translate(100, 83)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">格式校验</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-P-132" data-node="true" data-id="P" transform="translate(157, 13)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">上传光伏曲线</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-M-135" data-node="true" data-id="M" transform="translate(100, 196)"><polygon points="56,0 112,-56 56,-112 0,-56" class="label-container" transform="translate(-56,56)" style=""></polygon><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">有完整自然月</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-E-137" data-node="true" data-id="E" transform="translate(39.75, 370)"><rect class="basic label-container" style="" rx="0" ry="0" x="-36.5" y="-13" width="73" height="26"></rect><g class="label" style="" transform="translate(-32.5, -9)"><rect></rect><foreignObject width="65" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">不允许测算</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-D-139" data-node="true" data-id="D" transform="translate(160.25, 370)"><polygon points="56,0 112,-56 56,-112 0,-56" class="label-container" transform="translate(-56,56)" style=""></polygon><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">存在整月缺失</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-K-141" data-node="true" data-id="K" transform="translate(85.265625, 501)"><rect class="basic label-container" style="" rx="0" ry="0" x="-53.8359375" y="-13" width="107.671875" height="26"></rect><g class="label" style="" transform="translate(-49.8359375, -9)"><rect></rect><foreignObject width="99.671875" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">沿用原始 12 个月</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-F-143" data-node="true" data-id="F" transform="translate(235.234375, 501)"><rect class="basic label-container" style="" rx="0" ry="0" x="-68.1328125" y="-13" width="136.265625" height="26"></rect><g class="label" style="" transform="translate(-64.1328125, -9)"><rect></rect><foreignObject width="128.265625" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">按 96 点均日曲线补全</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Y-145" data-node="true" data-id="Y" transform="translate(160.25, 571)"><rect class="basic label-container" style="" rx="0" ry="0" x="-66.8359375" y="-13" width="133.671875" height="26"></rect><g class="label" style="" transform="translate(-62.8359375, -9)"><rect></rect><foreignObject width="125.671875" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">生成全年 15 分钟曲线</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-T-149" data-node="true" data-id="T" transform="translate(160.25, 641)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.5" y="-13" width="125" height="26"></rect><g class="label" style="" transform="translate(-58.5, -9)"><rect></rect><foreignObject width="117" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">计算变压器实际负荷</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-O-151" data-node="true" data-id="O" transform="translate(160.25, 760.5)"><polygon points="62.5,0 125,-62.5 62.5,-125 0,-62.5" class="label-container" transform="translate(-62.5,62.5)" style=""></polygon><g class="label" style="" transform="translate(-45.5, -9)"><rect></rect><foreignObject width="91" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">超过变压器容量</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-S-153" data-node="true" data-id="S" transform="translate(109.75, 898)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">标出超容时段</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-U-155" data-node="true" data-id="U" transform="translate(210.75, 898)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-13" width="60" height="26"></rect><g class="label" style="" transform="translate(-26, -9)"><rect></rect><foreignObject width="52" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">无需削峰</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-R-157" data-node="true" data-id="R" transform="translate(160.25, 968)"><rect class="basic label-container" style="" rx="0" ry="0" x="-63.5859375" y="-13" width="127.171875" height="26"></rect><g class="label" style="" transform="translate(-59.5859375, -9)"><rect></rect><foreignObject width="119.171875" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">输出可充 / 可放空间</span></div></foreignObject></g></g></g></g></g></svg></div></div><div class="fig-ft"><span class="fig-size">319 × 997 px</span><button class="fig-btn" data-act="zoom" type="button">全屏查看</button><button class="fig-btn" data-act="toggle" type="button">展开全图</button></div></figure>
+<h2 id="d1-6">6. 曲线分析</h2>
+<h3 id="61">6.1 曲线展示内容</h3>
+<p>分析页面应至少展示以下数据：</p>
+<ol>
+<li>
+<p><strong>原始负荷曲线</strong>：项目实际用电负荷随时间变化情况。</p>
+</li>
+<li>
+<p><strong>光伏出力曲线</strong>：光伏系统在对应时间段内的预测或实际出力。</p>
+</li>
+<li>
+<p><strong>储能充放电曲线</strong>：推荐储能在各时段的充电及放电功率。</p>
+</li>
+<li>
+<p><strong>配储后变压器负荷曲线</strong>：考虑光伏和储能后的变压器实际承担功率。</p>
+</li>
+<li>
+<p><strong>变压器容量上限</strong>：作为容量约束在曲线图中展示。</p>
+</li>
+<li>
+<p><strong>电价时段带</strong>：在与功率曲线一致的时间轴下展示峰、平、谷、尖峰等电价时段，辅助解释储能充放电策略。</p>
+</li>
+</ol>
+<p>具体请查看附件：《曲线展示方案》md 文档 其中，变压器容量通常为固定值，因此默认以水平约束线形式展示，而非普通时序曲线。如后续存在分时容量限制或检修降容等场景，可扩展为随时间变化的容量约束。</p>
+<h3 id="62">6.2 变压器负荷计算</h3>
+<p>配储后变压器承担的实际负荷可按以下关系理解：</p>
+<pre><code>变压器实际负荷      
+= 原始负荷      
+- 光伏出力      
+- 储能放电功率      
++ 储能充电功率
+</code></pre>
+<p>系统应确保在正常运行策略下：</p>
+<pre><code>变压器实际负荷 ≤ 变压器允许容量
+</code></pre>
+<p>当原始运行状态存在超过变压器允许容量的时段时，应在曲线中突出展示超容区域，并分析储能需要承担的削峰功率及持续时间。</p>
+<h3 id="63">6.3 储能可充空间</h3>
+<p>系统应根据负荷、光伏及变压器容量分析各时段可用于储能充电的功率和电量空间。</p>
+<p>主要考虑：</p>
+<ul>
+<li>
+<p>光伏出力大于负荷时产生的富余光伏电量；</p>
+</li>
+<li>
+<p>光伏是否允许上网：不允许上网时，应优先利用储能吸收富余光伏，避免反送或弃光；允许上网时，应比较储能利用与直接上网的价值；</p>
+</li>
+<li>
+<p>在允许从电网充电的情况下，变压器剩余容量能够提供的充电空间；</p>
+</li>
+<li>
+<p>储能自身最大充电功率限制。</p>
+</li>
+</ul>
+<p>对于光伏富余区域，应在曲线图中通过区域填充或其他明显方式展示“可充电空间”。</p>
+<h3 id="64">6.4 储能可放空间</h3>
+<p>系统应分析负荷高峰期间储能能够承担的放电需求，包括：</p>
+<ul>
+<li>
+<p>高负荷时段可由储能替代的电网取电；</p>
+</li>
+<li>
+<p>原始负荷超过变压器允许容量时必须承担的削峰需求；</p>
+</li>
+<li>
+<p>其他配储目标产生的放电需求。</p>
+</li>
+</ul>
+<p>对于负荷超过目标控制线或变压器容量限制的区域，应在曲线图中突出展示“可放电空间”。</p>
+<h2 id="d1-7">7. 储能推荐</h2>
+<h3 id="71">7.1 推荐结果</h3>
+<p>系统最终输出核心参数：</p>
+<ul>
+<li>
+<p><strong>推荐储能功率：kW</strong></p>
+</li>
+<li>
+<p><strong>推荐储能容量：kWh</strong></p>
+</li>
+</ul>
+<p>结果页以推荐储能容量作为主要指标，同时展示推荐功率和容量组合，并可根据二者计算储能时长，例如：</p>
+<pre><code>推荐配置：500 kW / 1000 kWh  
+储能时长：2 h
+</code></pre>
+<h2 id="d1-8">8. 分析结果可视化</h2>
+<p>结果页按照“项目信息 → 核心指标 → 运行策略与约束校验 → 收益分析 → 底部操作”的顺序展示。页面顶部展示返回入口、项目名称和方案生成时间，不展示分析状态、数据来源等冗余标签。</p>
+<h3 id="81">8.1 部分年度数据拟合准确性提示</h3>
+<p>当用电负荷或用户上传的光伏出力曲线存在任意拟合月份时，结果页必须展示醒目的非阻断警示。两类数据均完整覆盖 12 个月时不展示该警示。</p>
+<p>警示应放在结果标题信息区下方、核心指标卡上方，用户进入结果页即可看到，不依赖滚动。同一警示框内应分别展示用电负荷和光伏出力的原始数据月份、拟合月份；没有拟合的数据类型不显示对应说明。</p>
+<p>用电负荷存在拟合月份时，显示以下文案：</p>
+<blockquote>
+<p>当前用电负荷数据未覆盖完整年度，系统已根据上传的有效月份拟合缺失月份。均值填充只能反映样本期的典型日特征，无法准确还原季节变化、生产周期及节假日差异，测算结果仅供方案评估参考。</p>
+</blockquote>
+<p>光伏出力存在拟合月份时，显示以下文案：</p>
+<blockquote>
+<p>当前光伏出力数据未覆盖完整年度，系统已根据上传的有效月份拟合缺失月份。均值填充只能反映样本期的典型出力特征，无法准确还原季节变化及天气变化，测算结果仅供方案评估参考。</p>
+</blockquote>
+<p>两类数据均存在拟合月份时，上述信息合并在一个警示框内展示。警示不阻止用户查看结果、容量方案对比、重新测算或导出详细数据。</p>
+<h3 id="82">8.2 核心指标卡</h3>
+<p>结果页首屏展示以下 5 张核心指标卡：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>指标卡</th>
+<th>主指标</th>
+<th>辅助信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推荐储能容量</td>
+<td>推荐容量，单位 kWh</td>
+<td>同时展示推荐功率 / 推荐容量组合</td>
+</tr>
+<tr>
+<td>最大负荷（配储后）</td>
+<td>配储后全年最大负荷，单位 kW</td>
+<td>变压器总容量、配储后最大负载率</td>
+</tr>
+<tr>
+<td>光伏消纳率（首年）</td>
+<td>配储后首年光伏消纳率</td>
+<td>配储前消纳率、光伏总发电量、自用与储能消纳电量</td>
+</tr>
+<tr>
+<td>电量收益（首年）</td>
+<td>首年电量收益，单位元</td>
+<td>首年总收益</td>
+</tr>
+<tr>
+<td>投资回收期</td>
+<td>静态投资回收期，单位年</td>
+<td>项目总投资</td>
+</tr>
+</tbody>
+</table></div>
+<p>“推荐储能容量”使用主色突出显示，其余指标卡采用普通卡片样式。指标名称、口径和单位应与导出的详细数据保持一致。</p>
+<h3 id="83">8.3 运行策略与约束校验</h3>
+<p>该模块按同一自然日展示“运行策略分析”和“约束校验”两部分。模块顶部提供日期选择器和快速定位入口；日期变化后，两张图及当日约束指标必须同步更新。</p>
+<h4 id="831">8.3.1 运行策略分析</h4>
+<p>运行策略图在同一 24 小时时间轴内展示：</p>
+<ul>
+<li>
+<p>原始负荷、光伏出力和净负荷曲线；</p>
+</li>
+<li>
+<p>储能充电功率和储能放电功率；</p>
+</li>
+<li>
+<p>储能 SOC 曲线；</p>
+</li>
+<li>
+<p>谷、平、峰、尖峰电价时段带及各时段起止时间。</p>
+</li>
+</ul>
+<p>储能充电和放电应使用不同颜色区分，SOC 使用独立百分比坐标轴。鼠标悬停时展示该时点的负荷、光伏、净负荷、充放电功率、SOC 和电价时段。</p>
+<h4 id="832">8.3.2 约束校验</h4>
+<p>约束校验图展示配储前负荷曲线、配储后负荷曲线、变压器允许负荷上限，以及配储前超过允许负荷的超容区域。</p>
+<p>图表下方展示当日“配储前峰值、配储后峰值、削峰效果、剩余容量裕度、约束结果”。约束不满足时使用异常状态，并明确最大超限功率及发生时段。</p>
+<h4 id="833">8.3.3 按指标快速定位日期</h4>
+<p>运行策略与约束校验曲线按单日展示时，结果页应在日期选择器旁提供“快速定位”入口，帮助用户从全年数据中快速找到需要重点查看的日期。</p>
+<p>快速定位面板应提供以下两种指标：</p>
+<ul>
+<li>
+<p><strong>最大负荷日：</strong> 按每个自然日的配储前最大负荷从高到低排序。</p>
+</li>
+<li>
+<p><strong>最大削峰日：</strong> 按每个自然日的最大削峰功率从高到低排序，其中单个时点的削峰功率为“配储前负荷 - 配储后负荷”。</p>
+</li>
+</ul>
+<p>每种指标默认展示排名前 5 的日期，每条应展示排名、月/日及对应指标值，指标值单位为 kW。指标值相同时，日期较早的排在前面。默认选中“最大负荷日”，并突出展示排名第一的日期。</p>
+<p>用户点击排行中的任意日期后，系统应：</p>
+<ol>
+<li>
+<p>将日期选择器更新为该日期。</p>
+</li>
+<li>
+<p>将运行策略曲线、约束校验曲线及曲线下方的当日指标同步切换为该日数据。</p>
+</li>
+</ol>
+<p>用户仍可通过日期选择器查看任意日期。</p>
+<h3 id="84">8.4 收益分析</h3>
+<p>收益分析区域由收益趋势图和收益汇总两部分组成。</p>
+<ul>
+<li>
+<p>收益趋势图支持“年收益、月收益、日收益”三个维度切换。</p>
+</li>
+<li>
+<p>年收益按投资年限展示逐年收益；月收益展示所选年度 1—12 月收益；日收益在选择月份后展示该月逐日收益。</p>
+</li>
+<li>
+<p>趋势图同时展示各周期收益柱和平均收益参考线，金额单位统一为元。</p>
+</li>
+<li>
+<p>收益汇总至少展示年平均收益、全生命周期累计收益、全生命周期和内部收益率（IRR）。</p>
+</li>
+</ul>
+<p>切换收益维度或月份只影响收益分析区域，不改变运行策略与约束校验所选日期。</p>
+<h3 id="85">8.5 容量方案对比</h3>
+<p>点击“容量方案对比”后，以推荐储能容量为基准，按照录入的储能增长步长生成前后各两档方案及推荐方案，共 5 个方案。</p>
+<p>对比表至少展示方案标识、储能容量、匹配设备、光伏消纳率、削峰功率、年收益、设备成本、静态投资回收期和 IRR，并突出推荐方案。关闭对比窗口后返回当前结果页，不改变已选择的日期和收益维度。</p>
+<h3 id="86">8.6 底部操作栏</h3>
+<p>结果页设置固定底部操作栏，始终紧贴浏览器可视区域底部，不依赖用户滚动到页面末尾。操作栏不展示其他说明文字，仅居中排列以下 3 个按钮：</p>
+<ol>
+<li>
+<p><strong>容量方案对比：</strong> 打开容量方案对比窗口。</p>
+</li>
+<li>
+<p><strong>重新测算：</strong> 返回当前项目录入页并带入已保存数据。</p>
+</li>
+<li>
+<p><strong>导出详细数据：</strong> 导出完整数据测算 Excel 表。</p>
+</li>
+</ol>
+<p>“导出详细数据”为主按钮，导出期间显示处理中状态并防止重复点击；导出失败时给出明确提示。固定操作栏不得遮挡结果页最后一部分内容。</p>
+<h2 id="d1-9">9. 储能设备库</h2>
+<h3 id="91">9.1 功能说明</h3>
+<p>系统提供储能设备库，用于维护可供项目选择的实际储能产品。</p>
+<p>设备库既可作为独立的基础数据维护功能，也可用于配储分析完成后的实际产品匹配。</p>
+<h3 id="92">9.2 设备信息</h3>
+<p>设备库不仅用于完成理论配置与实际产品的匹配，还需要为设备寿命及年度收益测算提供基础参数。</p>
+<p>MVP 阶段建议至少维护：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+<th>是否必填</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>厂家</td>
+<td>储能设备厂家</td>
+<td>否</td>
+</tr>
+<tr>
+<td>型号</td>
+<td>产品型号</td>
+<td>否</td>
+</tr>
+<tr>
+<td>额定功率</td>
+<td>kW</td>
+<td>是</td>
+</tr>
+<tr>
+<td>额定容量</td>
+<td>kWh</td>
+<td>是</td>
+</tr>
+<tr>
+<td>价格</td>
+<td>单台/单套设备参考价格</td>
+<td>是</td>
+</tr>
+<tr>
+<td>循环效率</td>
+<td>储能一次完整充放电的效率参数，用于收益测算</td>
+<td>是</td>
+</tr>
+<tr>
+<td>总充放电循环次数</td>
+<td>厂家标称的电池循环寿命，用于判断设备可运行年限</td>
+<td>否</td>
+</tr>
+<tr>
+<td>容量衰退率/衰减参数</td>
+<td>用于计算不同运行年份的剩余可用容量</td>
+<td>否</td>
+</tr>
+<tr>
+<td>设计寿命</td>
+<td>厂家标称设计使用年限，如有则维护</td>
+<td>否</td>
+</tr>
+<tr>
+<td>备注</td>
+<td>其他产品说明</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p>其中，<strong>额定功率、额定容量、价格</strong>用于型号匹配及成本计算；<strong>循环效率、总充放电循环次数、容量衰退率/衰减参数、设计寿命</strong>用于年度收益及寿命测算。</p>
+<p>容量衰退参数需明确数据口径，避免仅维护含义不明确的“衰退率”。系统可根据厂家能够提供的数据，支持以下一种或多种方式：</p>
+<ul>
+<li>
+<p>年容量衰退率；</p>
+</li>
+<li>
+<p>指定循环次数对应的剩余容量；</p>
+</li>
+<li>
+<p>厂家提供的循环次数—剩余容量关系。</p>
+</li>
+</ul>
+<p>如存在多种衰退参数，应明确计算优先级和使用规则。</p>
+<h3 id="93">9.3 型号匹配</h3>
+<p>完成理论配置计算后，系统根据推荐功率和容量，从储能型号库中匹配接近的实际产品。</p>
+<p>例如理论推荐结果为：</p>
+<pre><code>1000 kWh
+</code></pre>
+<p>型号库中存在：</p>
+<pre><code>型号 A： 1075 kWh
+</code></pre>
+<p>则可展示：</p>
+<pre><code>推荐型号：型号 A      
+实际配置： 1075 kWh      
+参考价格：XXX 万元      
+与理论推荐容量偏差：+7.5%
+</code></pre>
+<p>系统可根据功率满足程度、容量偏差和价格等因素给出一个或多个候选型号。</p>
+<h2 id="d1-10">10. 成本及年度收益测算</h2>
+<h3 id="101">10.1 成本展示</h3>
+<p>型号匹配完成后，系统应基于推荐型号、推荐数量及型号库价格计算储能设备成本。</p>
+<p>MVP 阶段可按以下方式计算：</p>
+<pre><code>储能设备总成本 = 推荐数量 × 单台/单套设备参考价格
+</code></pre>
+<p>结果页面应至少展示：</p>
+<ul>
+<li>
+<p>推荐型号容量；</p>
+</li>
+<li>
+<p>推荐数量；</p>
+</li>
+<li>
+<p>单台/单套参考价格；</p>
+</li>
+<li>
+<p>储能设备总成本。</p>
+</li>
+</ul>
+<p>需要明确区分“储能设备总成本”和“项目总投资”。当系统仅掌握设备价格时，不应将设备总成本直接定义为项目总投资。</p>
+<p>后续如补充安装施工、EMS、配电改造、设计、运维等费用，可进一步计算：</p>
+<pre><code>项目总投资 = 储能设备成本 + 安装施工费用 + 配套设备费用 + 其他费用
+</code></pre>
+<h3 id="102">10.2 年度收益测算</h3>
+<p>系统应基于负荷曲线、光伏曲线、购电电价、光伏上网电价、储能充放电策略、循环效率及容量衰退情况，计算储能投入运行后的年度收益。</p>
+<p>收益来源根据项目实际场景进行组合，主要包括：</p>
+<ul>
+<li>
+<p>提高光伏自发自用带来的购电成本节省；</p>
+</li>
+<li>
+<p>峰谷价差带来的削峰填谷/峰谷套利收益；</p>
+</li>
+<li>
+<p>降低最大需量带来的基本电费节省（具备相关计费条件时）；</p>
+</li>
+<li>
+<p>光伏直接上网收益变化；</p>
+</li>
+<li>
+<p>其他可量化收益。</p>
+</li>
+</ul>
+<p>其中，允许光伏上网的项目应同时考虑“富余光伏直接上网”和“储能后自用”两种方式的价值差异，避免将原本可以获得的上网收入全部计算为储能新增收益。</p>
+<p>年度收益必须由计算模型基于项目数据得出，AI 主要负责对结果进行解释，不应由 AI 自行估算收益。</p>
+<h3 id="103">10.3 循环寿命与容量衰退</h3>
+<p>年度收益测算应考虑储能使用后的容量衰退。随着运行年份增加，储能剩余可用容量发生变化，可转移电量及年度收益也可能逐年下降。</p>
+<p>系统应根据推荐运行策略计算预计年等效完整循环次数，并结合型号库中的总充放电循环次数判断循环寿命，例如：</p>
+<pre><code>预计循环寿命 = 总充放电循环次数 ÷ 年等效完整循环次数
+</code></pre>
+<p>若型号库同时维护设计寿命，则收益测算周期应综合考虑循环寿命、设计寿命及其他寿命限制，不应仅根据循环次数无限延长测算周期。</p>
+<p>容量衰退参与逐年模拟后，系统应能够输出不同年份的剩余可用容量及对应收益。</p>
+<h3 id="104">10.4 经济性结果展示</h3>
+<p>推荐结果页面应在型号及价格之后增加经济性结果，至少展示：</p>
+<pre><code>推荐配置： 1000 kWh      
+推荐容量：XXX kWh      
+设备参考价格：80 元/kWh      
+储能设备总成本：80 万元      
+
+首年预计收益：18.6 万元      
+第 2 年预计收益：18.1 万元      
+第 3 年预计收益：17.7 万元      
+……      
+预计年等效循环次数：320 次      
+预计第 10 年剩余可用容量：XX%
+</code></pre>
+<p>MVP 阶段重点展示<strong>设备总成本、首年预计收益及逐年收益预测</strong>。静态投资回收期可在计算条件明确后同步展示；IRR、NPV、全生命周期累计收益等更完整的投资评价指标可作为后续增强能力。</p>
+<figure class="fig" data-fig="new3"><div class="fig-hd"><b>图 3</b><span>成本与年度收益测算数据流</span><i>依据 10.1、10.2、10.3、10.4 节</i></div><div class="fig-body"><div class="fig-svg" style="--w:870px"><svg id="mermaid-1796722254777" width="" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="" viewBox="-8 -8 870.86328125 374" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#mermaid-1796722254777{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;fill:#1b2a41;}#mermaid-1796722254777 .error-icon{fill:#ffffff;}#mermaid-1796722254777 .error-text{fill:#000000;stroke:#000000;}#mermaid-1796722254777 .edge-thickness-normal{stroke-width:2px;}#mermaid-1796722254777 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-1796722254777 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-1796722254777 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-1796722254777 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-1796722254777 .marker{fill:#8ea6c4;stroke:#8ea6c4;}#mermaid-1796722254777 .marker.cross{stroke:#8ea6c4;}#mermaid-1796722254777 svg{font-family:-apple-system,PingFang SC,sans-serif;font-size:13px;}#mermaid-1796722254777 .label{font-family:-apple-system,PingFang SC,sans-serif;color:#1b2a41;}#mermaid-1796722254777 .cluster-label text{fill:#000000;}#mermaid-1796722254777 .cluster-label span,#mermaid-1796722254777 p{color:#000000;}#mermaid-1796722254777 .label text,#mermaid-1796722254777 span,#mermaid-1796722254777 p{fill:#1b2a41;color:#1b2a41;}#mermaid-1796722254777 .node rect,#mermaid-1796722254777 .node circle,#mermaid-1796722254777 .node ellipse,#mermaid-1796722254777 .node polygon,#mermaid-1796722254777 .node path{fill:#f2f7ff;stroke:#b9d4f7;stroke-width:1px;}#mermaid-1796722254777 .flowchart-label text{text-anchor:middle;}#mermaid-1796722254777 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-1796722254777 .node .label{text-align:center;}#mermaid-1796722254777 .node.clickable{cursor:pointer;}#mermaid-1796722254777 .arrowheadPath{fill:#0b0b0b;}#mermaid-1796722254777 .edgePath .path{stroke:#8ea6c4;stroke-width:2.0px;}#mermaid-1796722254777 .flowchart-link{stroke:#8ea6c4;fill:none;}#mermaid-1796722254777 .edgeLabel{background-color:#ffffff;text-align:center;}#mermaid-1796722254777 .edgeLabel rect{opacity:0.5;background-color:#ffffff;fill:#ffffff;}#mermaid-1796722254777 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#mermaid-1796722254777 .cluster rect{fill:#f8fbff;stroke:#cfe1f8;stroke-width:1px;}#mermaid-1796722254777 .cluster text{fill:#000000;}#mermaid-1796722254777 .cluster span,#mermaid-1796722254777 p{color:#000000;}#mermaid-1796722254777 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system,PingFang SC,sans-serif;font-size:12px;background:#ffffff;border:1px solid hsl(0, 0%, 90%);border-radius:2px;pointer-events:none;z-index:100;}#mermaid-1796722254777 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#1b2a41;}#mermaid-1796722254777 :root{--mermaid-font-family:-apple-system,PingFang SC,sans-serif;}</style><g><marker id="mermaid-1796722254777_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254777_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254777_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254777_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="mermaid-1796722254777_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="mermaid-1796722254777_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path d="M202.261,60L125.883,116L125.883,132.7" id="L-A-B-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-A LE-B" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M125.883,182L125.883,204L125.883,220.7" id="L-B-C-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-B LE-C" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M239.764,60L324.934,116L324.934,132.7" id="L-A-L-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-A LE-L" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M324.934,182L324.934,204L437.047,232.473" id="L-L-Z-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-L LE-Z" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M581.863,173L581.863,204L544.714,223.533" id="L-Y-Z-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Y LE-Z" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M498.184,270L498.184,292L498.184,308.7" id="L-Z-OUT-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-Z LE-OUT" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path><path d="M581.863,94L581.863,116L581.863,141.7" id="L-RS-Y-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-RS LE-Y" style="fill:none;" marker-end="url(#mermaid-1796722254777_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><foreignObject width="0" height="0"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="edgeLabel"></span></div></foreignObject></g></g></g><g class="nodes"><g class="root" transform="translate(308.86328125, -8)"><g class="clusters"><g class="cluster default flowchart-label" id="RS"><rect style="" rx="0" ry="0" x="8" y="8" width="538" height="94"></rect><g class="cluster-label" transform="translate(192.5, 8)"><foreignObject width="169" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">收益来源（按项目场景组合）</span></div></foreignObject></g></g></g><g class="edgePaths"></g><g class="edgeLabels"></g><g class="nodes"><g class="node default default flowchart-label" id="flowchart-r1-164" data-node="true" data-id="r1" transform="translate(86, 55)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-22" width="86" height="44"></rect><g class="label" style="" transform="translate(-39, -18)"><rect></rect><foreignObject width="78" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">光伏自发自用<br>购电成本节省</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-r2-165" data-node="true" data-id="r2" transform="translate(222, 55)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-22" width="86" height="44"></rect><g class="label" style="" transform="translate(-39, -18)"><rect></rect><foreignObject width="78" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">峰谷价差<br>削峰填谷套利</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-r3-166" data-node="true" data-id="r3" transform="translate(358, 55)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-22" width="86" height="44"></rect><g class="label" style="" transform="translate(-39, -18)"><rect></rect><foreignObject width="78" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">最大需量下降<br>基本电费节省</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-r4-167" data-node="true" data-id="r4" transform="translate(481, 55)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30" y="-22" width="60" height="44"></rect><g class="label" style="" transform="translate(-26, -18)"><rect></rect><foreignObject width="52" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">光伏上网<br>收益变化</span></div></foreignObject></g></g></g></g><g class="node default default flowchart-label" id="flowchart-A-160" data-node="true" data-id="A" transform="translate(219.9921875, 47)"><rect class="basic label-container" style="" rx="0" ry="0" x="-49.5" y="-13" width="99" height="26"></rect><g class="label" style="" transform="translate(-45.5, -9)"><rect></rect><foreignObject width="91" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">推荐型号与数量</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-B-161" data-node="true" data-id="B" transform="translate(125.8828125, 160)"><rect class="basic label-container" style="" rx="0" ry="0" x="-63.859375" y="-22" width="127.71875" height="44"></rect><g class="label" style="" transform="translate(-59.859375, -18)"><rect></rect><foreignObject width="119.71875" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">储能设备总成本<br>= 数量 × 单台参考价</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-C-163" data-node="true" data-id="C" transform="translate(125.8828125, 248)"><rect class="basic label-container" style="" rx="0" ry="0" x="-125.8828125" y="-22" width="251.765625" height="44"></rect><g class="label" style="" transform="translate(-121.8828125, -18)"><rect></rect><foreignObject width="243.765625" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">项目总投资<br>= 设备成本 + 安装施工 + 配套设备 + 其他</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Y-169" data-node="true" data-id="Y" transform="translate(581.86328125, 160)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43" y="-13" width="86" height="26"></rect><g class="label" style="" transform="translate(-39, -9)"><rect></rect><foreignObject width="78" height="18"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">首年预计收益</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-L-171" data-node="true" data-id="L" transform="translate(324.93359375, 160)"><rect class="basic label-container" style="" rx="0" ry="0" x="-96.359375" y="-22" width="192.71875" height="44"></rect><g class="label" style="" transform="translate(-92.359375, -18)"><rect></rect><foreignObject width="184.71875" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">预计循环寿命<br>= 总循环次数 ÷ 年等效循环次数</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-Z-173" data-node="true" data-id="Z" transform="translate(498.18359375, 248)"><rect class="basic label-container" style="" rx="0" ry="0" x="-56" y="-22" width="112" height="44"></rect><g class="label" style="" transform="translate(-52, -18)"><rect></rect><foreignObject width="104" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">逐年收益<br>容量衰退参与模拟</span></div></foreignObject></g></g><g class="node default default flowchart-label" id="flowchart-OUT-177" data-node="true" data-id="OUT" transform="translate(498.18359375, 336)"><rect class="basic label-container" style="" rx="0" ry="0" x="-103.6640625" y="-22" width="207.328125" height="44"></rect><g class="label" style="" transform="translate(-99.6640625, -18)"><rect></rect><foreignObject width="199.328125" height="36"><div xmlns="http://www.w3.org/1999/xhtml" style="display: inline-block; white-space: nowrap;"><span class="nodeLabel">设备总成本 · 首年收益 · 逐年收益<br>第 10 年剩余容量 · 静态回收期</span></div></foreignObject></g></g></g></g></g></svg></div></div><div class="fig-ft"><span class="fig-size">870 × 374 px</span><button class="fig-btn" data-act="zoom" type="button">全屏查看</button></div></figure>
+<h2 id="d1-11">11. 多变压器场景</h2>
+<p>项目可能存在多台变压器，不同负荷分别接入不同变压器。</p>
+<p>如果只按照所有变压器总容量进行判断，可能出现“总容量未超限，但单台变压器已经超载”的情况。</p>
+<p>因此产品建议分阶段支持：</p>
+<h3 id="mvp">MVP</h3>
+<p>仅支持单台变压器或将多台变压器等效为一个总容量约束。</p>
+<h3 id="_2">后续版本</h3>
+<p>支持：</p>
+<ul>
+<li>
+<p>多台变压器信息维护；</p>
+</li>
+<li>
+<p>负荷与变压器对应关系；</p>
+</li>
+<li>
+<p>单台变压器容量约束；</p>
+</li>
+<li>
+<p>分区域储能削峰分析；</p>
+</li>
+<li>
+<p>多变压器之间的综合配储优化。</p>
+</li>
+</ul>
+<h2 id="d1-12-mvp">12. MVP 范围建议</h2>
+<p>第一阶段重点验证“配储分析是否有价值”，不建议一次性加入过多复杂能力。</p>
+<h3 id="mvp_1">MVP 建议包含</h3>
+<ol>
+<li>
+<p>项目基础信息录入；</p>
+</li>
+<li>
+<p>负荷曲线上传；</p>
+</li>
+<li>
+<p>光伏容量录入及光伏曲线生成/导入；</p>
+</li>
+<li>
+<p>变压器容量录入；</p>
+</li>
+<li>
+<p>电价信息及峰平谷时段录入；</p>
+</li>
+<li>
+<p>光伏是否允许上网及上网电价录入；</p>
+</li>
+<li>
+<p>储能经济性参数默认值展示、调整及校验；</p>
+</li>
+<li>
+<p>负荷、光伏、变压器约束、电价及上网条件联合分析；</p>
+</li>
+<li>
+<p>储能可充/可放空间分析；</p>
+</li>
+<li>
+<p>推荐储能功率和容量；</p>
+</li>
+<li>
+<p>推荐原因生成；</p>
+</li>
+<li>
+<p>配储前后曲线及电价时段可视化；</p>
+</li>
+<li>
+<p>储能型号库；</p>
+</li>
+<li>
+<p>根据推荐配置匹配实际型号及价格；</p>
+</li>
+<li>
+<p>根据推荐型号及数量计算储能设备总成本；</p>
+</li>
+<li>
+<p>基于循环效率、循环次数及容量衰退参数测算首年及逐年收益。</p>
+</li>
+</ol>
+<h3 id="mvp_2">暂不纳入 MVP</h3>
+<p>以下能力可作为后续迭代：</p>
+<ul>
+<li>
+<p>IRR、NPV 等完整投资评价指标；</p>
+</li>
+<li>
+<p>更复杂的全生命周期现金流分析；</p>
+</li>
+<li>
+<p>更精细的电池衰减模型及温度、倍率等寿命影响因素；</p>
+</li>
+<li>
+<p>多种复杂充放电策略优化；</p>
+</li>
+<li>
+<p>多变压器独立约束优化；</p>
+</li>
+<li>
+<p>多目标自动寻优。</p>
+</li>
+</ul>
+<h2 id="d1-13">13. 产品闭环</h2>
+<p>本功能最终形成以下完整业务链路：</p>
+<pre><code>项目数据      
+  ↓      
+负荷曲线 + 光伏曲线 + 变压器容量约束 + 购电电价 + 光伏上网条件/上网电价      
+  ↓      
+识别储能可充 / 可放空间      
+  ↓      
+计算理论储能功率及容量      
+  ↓      
+解释为什么推荐该配置      
+  ↓      
+模拟配储后的运行效果      
+  ↓      
+匹配实际储能型号      
+  ↓      
+展示设备配置及参考价格      
+  ↓      
+计算储能设备总成本      
+  ↓      
+结合循环寿命及容量衰退测算逐年收益      
+  ↓      
+展示成本、年度收益及寿命相关指标
+</code></pre>
+<p>核心目标不是单纯回答“应该配多大储能”，而是让用户能够同时看到：</p>
+<p><strong>为什么需要配储、为什么推荐这个功率和容量、配置以后解决了什么问题，以及实际可以选择什么储能设备、需要投入多少设备成本、预计每年能够获得多少收益。</strong></p>
+<h2 id="d1-14">14. 验收标准</h2>
+<ol>
+<li>
+<p>分别上传 1 个、3 个、6 个和 12 个完整月份的用电负荷及光伏出力数据，系统能够正确识别有效月份、排除月份和需拟合月份。</p>
+</li>
+<li>
+<p>上传的完整月份不连续时，系统保留已上传月份的原始 15 分钟数据，不进行月份间线性插值，并按本文档定义的平均日曲线补全缺失月份。</p>
+</li>
+<li>
+<p>用电负荷或光伏出力存在任意拟合月份时，结果页展示准确性警示，并正确列出原始数据月份和拟合月份；两类数据均完整覆盖 12 个月时不展示警示。</p>
+</li>
+<li>
+<p>上传数据存在时间倒序、时间重复、月内断点、不完整月份、非法功率值或单位无法识别时，系统返回明确的失败原因和修正建议。</p>
+</li>
+<li>
+<p>补全后的全年曲线在平年包含 35040 个数据点，在闰年包含 35136 个数据点，并基于该完整年度 15 分钟曲线计算光伏出力、储能运行和年度收益。</p>
+</li>
+<li>
+<p>快速定位面板能够在“最大负荷日”和“最大削峰日”之间切换，两类排行均正确展示全年 Top 5 日期及指标值。</p>
+</li>
+<li>
+<p>点击快速定位日期后，日期选择器、运行策略曲线、约束校验曲线和当日指标同步切换到目标日期，并显示定位成功提示。</p>
+</li>
+<li>
+<p>光伏类型、装机容量及光伏出力曲线来源均能正常录入；选择“预测生成”时不要求上传光伏曲线，选择“上传已有曲线”时未上传文件不得开始测算。</p>
+</li>
+<li>
+<p>新建配储测算时，9 项储能经济性参数均显示本文档规定的默认值；“储能单位造价”显示必填标识，清空或录入小于等于 0 的值时就地提示且不得开始测算；其他非法值同样触发就地校验，有效值正确参与投资成本、运维费用、容量衰减、循环寿命和期末残值测算。</p>
+</li>
+<li>
+<p>结果页顶部正确展示项目名称、方案生成时间和 5 张核心指标卡；存在拟合月份时，准确性警示显示在标题信息区与核心指标卡之间。</p>
+</li>
+<li>
+<p>切换结果页日期后，运行策略图、约束校验图和当日约束指标同步更新；运行策略图包含负荷、光伏、净负荷、充放电、SOC 和电价时段，约束图包含配储前后负荷、容量上限和超容区域。</p>
+</li>
+<li>
+<p>收益分析支持年、月、日三个维度切换，并正确展示对应收益趋势、平均收益参考线和收益汇总指标。</p>
+</li>
+<li>
+<p>结果页底部始终固定显示“容量方案对比、重新测算、导出详细数据”3 个居中按钮；操作栏不含说明文字且不遮挡页面内容，各按钮按本章定义完成对应操作。</p>
+</li>
+</ol></section><button class="top" title="回到顶部">↑</button></main>
+  </div>
+</div>
+<div class="zoom" id="zoom">
+  <div class="zoom-bar"><button class="zoom-fit" type="button">适应窗口</button><button class="zoom-close" type="button">关闭</button></div>
+  <div class="zoom-stage"><div class="zoom-inner"></div></div>
+  <div class="zoom-tip"></div>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var docs=[].slice.call(document.querySelectorAll('.doc'));
+  var navs=[].slice.call(document.querySelectorAll('.toc'));
+  var main=document.querySelector('main'), side=document.querySelector('.side');
+  var sideCnt=document.querySelector('.side-hd span');
+  var cur=0, links=[], lastIdx=-1;
+
+  function bindNav(){
+    links=[].slice.call(navs[cur].querySelectorAll('a'));
+    links.forEach(function(a){
+      a.addEventListener('click',function(e){
+        e.preventDefault();
+        var t=document.getElementById(a.dataset.t);
+        if(!t) return;
+        var y=t.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-14;
+        main.scrollTo({top:y,behavior:'smooth'});
+      });
+    });
+  }
+  function mark(){
+    if(!links.length) return;
+    var mt=main.getBoundingClientRect().top, idx=0;
+    links.forEach(function(a,n){
+      var t=document.getElementById(a.dataset.t);
+      if(t && t.getBoundingClientRect().top-mt<=140) idx=n;
+    });
+    if(idx===lastIdx) return;
+    lastIdx=idx;
+    links.forEach(function(a,n){a.classList.toggle('is-cur',n===idx);});
+    var el=links[idx], sr=side.getBoundingClientRect(), lr=el.getBoundingClientRect();
+    if(lr.top<sr.top+6 || lr.bottom>sr.bottom-10){
+      side.scrollTop += (lr.top-sr.top)-sr.height/2+lr.height/2;
+    }
+  }
+  var tick=false;
+  function onScroll(){
+    if(tick) return;
+    tick=true;
+    requestAnimationFrame(function(){tick=false;mark();});
+  }
+
+  function show(i){
+    cur=i;
+    tabs.forEach(function(b){b.classList.toggle('is-active',+b.dataset.i===i);});
+    docs.forEach(function(d,n){d.classList.toggle('is-active',n===i);});
+    navs.forEach(function(v,n){v.classList.toggle('is-active',n===i);});
+    main.scrollTop=0;
+    side.scrollTop=0;
+    lastIdx=-1;
+    sideCnt.textContent=navs[i].querySelectorAll('a').length+' 节';
+    bindNav();
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(+b.dataset.i);});});
+  bindNav();
+  main.addEventListener('scroll',onScroll);
+  setTimeout(mark,60);
+  window.addEventListener('resize',onScroll);
+  var top=document.querySelector('.top');
+  main.addEventListener('scroll',function(){top.classList.toggle('show',main.scrollTop>400);});
+  top.addEventListener('click',function(){main.scrollTo({top:0,behavior:'smooth'});});
+
+  var zoom=document.getElementById('zoom'), stage=zoom.querySelector('.zoom-stage'),
+      inner=zoom.querySelector('.zoom-inner'), tip=zoom.querySelector('.zoom-tip');
+  var scale=1, tx=0, ty=0, dragging=false, sx=0, sy=0, stx=0, sty=0;
+  function apply(){
+    inner.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';
+    tip.textContent='缩放 '+Math.round(scale*100)+'%　·　滚轮缩放 · 拖拽平移 · 双击回到 1:1 · Esc 关闭';
+  }
+  function mount(svg){
+    var c=svg.cloneNode(true);
+    var vb=(c.getAttribute('viewBox')||'0 0 800 600').split(' ');
+    var bw=parseFloat(vb[2]), bh=parseFloat(vb[3]);
+    c.setAttribute('width', bw); c.setAttribute('height', bh);
+    c.style.maxWidth='none'; c.style.width=bw+'px'; c.style.height=bh+'px';
+    inner.innerHTML=''; inner.appendChild(c);
+    inner.dataset.w=bw; inner.dataset.h=bh;
+  }
+  function place(s, anchorTop){
+    var vw=window.innerWidth, vh=window.innerHeight;
+    var bw=+inner.dataset.w||800, bh=+inner.dataset.h||600;
+    scale=s;
+    tx=(vw-bw*s)/2;
+    ty = (anchorTop && bh*s > vh-140) ? 80 : (vh-bh*s)/2;
+    apply();
+  }
+  function openZoom(svg){
+    zoom.classList.add('is-open'); document.body.style.overflow='hidden';
+    mount(svg); place(1, true);
+  }
+  function fitScreen(){
+    var w=+inner.dataset.w||800, h=+inner.dataset.h||600;
+    place(Math.min((window.innerWidth-120)/w,(window.innerHeight-150)/h), false);
+  }
+  function closeZoom(){ zoom.classList.remove('is-open'); document.body.style.overflow=''; inner.innerHTML=''; }
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var k=e.deltaY<0?1.12:1/1.12, ns=Math.min(Math.max(scale*k,0.2),6);
+    tx=e.clientX-(e.clientX-tx)*(ns/scale); ty=e.clientY-(e.clientY-ty)*(ns/scale);
+    scale=ns; apply();
+  },{passive:false});
+  stage.addEventListener('mousedown',function(e){dragging=true;sx=e.clientX;sy=e.clientY;stx=tx;sty=ty;stage.classList.add('is-drag');});
+  window.addEventListener('mousemove',function(e){ if(!dragging)return; tx=stx+(e.clientX-sx); ty=sty+(e.clientY-sy); apply(); });
+  window.addEventListener('mouseup',function(){dragging=false;stage.classList.remove('is-drag');});
+  stage.addEventListener('dblclick',function(){ place(1, true); });
+  zoom.querySelector('.zoom-close').addEventListener('click',closeZoom);
+  zoom.querySelector('.zoom-fit').addEventListener('click',fitScreen);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && zoom.classList.contains('is-open')) closeZoom();
+  });
+
+  document.querySelectorAll('.fig').forEach(function(fig){
+    fig.querySelectorAll('.fig-btn').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(btn.dataset.act==='toggle'){
+          var open=fig.classList.toggle('is-open');
+          btn.textContent=open?'收起':'展开全图';
+        }else{
+          var svg=fig.querySelector('.fig-svg svg');
+          if(svg) openZoom(svg);
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
