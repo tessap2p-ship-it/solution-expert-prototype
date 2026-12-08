@@ -6776,6 +6776,50 @@ g[data-series="charge"] rect { fill: #69b1ff; opacity: .78; }g[data-series="disc
 @media (max-width: 480px) { .pv-kpi-grid, .pv-benefit-foot, .pv-match-grid { grid-template-columns: 1fr; } }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+/* ---------- 需求文档入口与弹层 ---------- */
+.prd-entry {
+  display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 14px;
+  height: 44px; padding: 0 12px; border: 1px solid #e6ebf2; background: #fff;
+  border-radius: 7px; color: #53627a; font-family: inherit; font-size: 14px;
+  font-weight: 500; cursor: pointer; text-align: left;
+}
+.prd-entry:hover { background: #f7fafd; border-color: #cfe1f8; color: #1283ff; }
+.prd-entry > svg { flex: 0 0 auto; color: #1283ff; }
+.prd-entry .tag { margin-left: auto; font-size: 11px; font-weight: 400; color: #93a0b2; }
+.sidebar.collapsed .prd-entry { justify-content: center; padding: 0; }
+.sidebar.collapsed .prd-entry-text, .sidebar.collapsed .prd-entry .tag { display: none; }
+.prd-modal {
+  position: fixed; inset: 0; z-index: 9999; display: none; align-items: center;
+  justify-content: center; background: rgba(15, 23, 42, .42); padding: 24px;
+}
+.prd-modal.is-open { display: flex; }
+.prd-panel {
+  width: min(1200px, 96vw); height: min(880px, 92vh); background: #fff;
+  border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .22);
+}
+.prd-bar {
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px 0 18px;
+  border-bottom: 1px solid #e6ebf2; flex: 0 0 auto;
+}
+.prd-bar b { font-size: 13.5px; font-weight: 600; color: #243044; }
+.prd-bar em { font-style: normal; font-size: 11.5px; color: #93a0b2; }
+.prd-bar .sp { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.prd-bar a {
+  font-size: 12px; color: #1283ff; text-decoration: none; padding: 5px 10px;
+  border: 1px solid #cfe1f8; border-radius: 6px; background: #f5f9ff;
+}
+.prd-bar a:hover { background: #eaf2ff; }
+.prd-close {
+  width: 28px; height: 28px; border: 0; background: #f2f5f9; border-radius: 6px;
+  color: #5b6a82; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.prd-close:hover { background: #e8eef6; color: #243044; }
+.prd-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+body.prd-lock { overflow: hidden; }
+@media print { .prd-entry, .prd-modal { display: none !important; } }
+    </style>
   </head>
   <body>
     <div id="app">
@@ -6820,6 +6864,11 @@ g[data-series="charge"] rect { fill: #69b1ff; opacity: .78; }g[data-series="disc
             </div>
           </div>
         </nav>
+        <button class="prd-entry" id="prdEntryBtn" type="button" aria-haspopup="dialog">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          <span class="prd-entry-text">需求文档</span>
+          <span class="tag">2 份</span>
+        </button>
         <button class="collapse-btn" id="collapseBtn">☰</button>
       </aside>
 
@@ -18614,6 +18663,45 @@ body.pa-off .pa-toggle .pa-dot { background: #c6d2e2; }
           if (relevant) schedule();
         });
         observer.observe(root, { childList: true, subtree: true });
+      })();
+    </script>
+    <div class="prd-modal" id="prdModal" aria-hidden="true">
+      <div class="prd-panel" role="dialog" aria-modal="true" aria-label="需求文档">
+        <div class="prd-bar">
+          <b>需求文档</b>
+          <em>能源托管 · 光储测算</em>
+          <span class="sp">
+            <a href="docs/index.html" target="_blank" rel="noopener">新窗口打开</a>
+            <button class="prd-close" id="prdClose" type="button" aria-label="关闭">×</button>
+          </span>
+        </div>
+        <iframe class="prd-frame" id="prdFrame" data-src="docs/index.html" title="需求文档" loading="lazy"></iframe>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var btn = document.getElementById("prdEntryBtn");
+        var modal = document.getElementById("prdModal");
+        var frame = document.getElementById("prdFrame");
+        var close = document.getElementById("prdClose");
+        if (!btn || !modal) return;
+        function open() {
+          if (!frame.getAttribute("src")) frame.setAttribute("src", frame.dataset.src);
+          modal.classList.add("is-open");
+          modal.setAttribute("aria-hidden", "false");
+          document.body.classList.add("prd-lock");
+        }
+        function shut() {
+          modal.classList.remove("is-open");
+          modal.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("prd-lock");
+        }
+        btn.addEventListener("click", open);
+        close.addEventListener("click", shut);
+        modal.addEventListener("click", function (e) { if (e.target === modal) shut(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && modal.classList.contains("is-open")) shut();
+        });
       })();
     </script>
   </body>
