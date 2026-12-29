@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指标定义 · 方案专家智能体</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:#0f172a;background:#fff;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{flex:0 0 auto;border-bottom:1px solid #e6ebf2;background:#fff;padding:14px 24px 0}
+.hd{display:flex;align-items:baseline;gap:10px}
+.hd h2{margin:0;font-size:15px;font-weight:600}
+.hd p{margin:0;font-size:11.5px;color:#8b97a9}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{display:flex;align-items:center;gap:9px;padding:10px 15px;border:0;border-bottom:2px solid transparent;
+  background:none;cursor:pointer;font-family:inherit;color:#5b6a82;text-align:left;border-radius:6px 6px 0 0}
+.tab:hover{background:#f7fafd}
+.tab.is-active{border-bottom-color:var(--c);background:#f7fafd}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:#cfd8e5;flex:0 0 7px}
+.tab.is-active .dot{background:var(--c)}
+.tab-txt{display:flex;flex-direction:column;gap:2px}
+.tab-txt b{font-size:13px;font-weight:500;color:#243044}
+.tab-txt i{font-style:normal;font-size:11px;color:#93a0b2}
+main{flex:1;min-width:0;overflow-y:auto;scroll-behavior:smooth;background:#fff;position:relative}
+.body{flex:1;display:flex;min-height:0}
+.side{flex:0 0 252px;overflow-y:auto;background:#fbfdff;border-right:1px solid #e6ebf2;
+  padding:14px 8px 48px;scrollbar-width:thin}
+.side::-webkit-scrollbar,main::-webkit-scrollbar{width:9px;height:9px}
+.side::-webkit-scrollbar-thumb,main::-webkit-scrollbar-thumb{background:#dde5ef;border-radius:5px}
+.side::-webkit-scrollbar-thumb:hover,main::-webkit-scrollbar-thumb:hover{background:#c8d5e6}
+.side-hd{display:flex;align-items:baseline;justify-content:space-between;
+  padding:0 10px 9px;border-bottom:1px solid #eef2f7;margin-bottom:8px}
+.side-hd b{font-size:11.5px;font-weight:600;color:#5b6a82;letter-spacing:.08em}
+.side-hd span{font-size:11px;color:#a8b4c6;font-variant-numeric:tabular-nums}
+.toc{display:none}
+.toc.is-active{display:block}
+.toc a{display:block;padding:6px 10px 6px 11px;border-left:2px solid transparent;
+  border-radius:0 6px 6px 0;font-size:12.5px;line-height:1.55;color:#4a586e;
+  text-decoration:none;transition:background .12s,color .12s}
+.toc a:hover{background:#f1f6fd;color:#1283ff}
+.toc a.is-cur{background:#eaf3ff;border-left-color:#1283ff;color:#0f6fd7;font-weight:600}
+.doc{display:none;max-width:980px;margin:0 auto;padding:30px 44px 100px}
+.doc.is-active{display:block}
+.doc-head{border-bottom:1px solid #e6ebf2;padding-bottom:16px;margin-bottom:22px}
+.doc-line{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--c);
+  background:#f7fafd;border:1px solid #e8eef6;padding:2px 9px;border-radius:20px;margin-bottom:9px}
+.doc-line .dot{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.doc-head h1{margin:0 0 7px;font-size:21px;font-weight:600}
+.doc-desc{margin:0 0 6px;font-size:13px;color:#4a586e;line-height:1.6}
+.doc-meta{margin:0;font-size:11.5px;color:#93a0b2}
+.jump{width:100%;max-width:440px;margin-top:13px;padding:7px 10px;border:1px solid #dfe6f0;
+  border-radius:7px;font-size:12.5px;font-family:inherit;color:#243044;background:#fff}
+h2{font-size:17.5px;font-weight:600;margin:32px 0 11px;padding-top:15px;border-top:1px solid #eef2f7}
+h2:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+h3{font-size:14.5px;font-weight:600;margin:22px 0 8px}
+h4{font-size:13.5px;font-weight:600;margin:17px 0 6px;color:#33415a}
+p{margin:8px 0;line-height:1.85;color:#2b3648}
+ul,ol{margin:8px 0;padding-left:22px;line-height:1.85}
+li{margin:3px 0}
+strong{font-weight:600;color:#0b1526}
+a{color:#1283ff;text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid #eef2f7;margin:24px 0}
+blockquote{margin:13px 0;padding:9px 14px;background:#f7fafd;border-left:3px solid #cfe1f8;
+  border-radius:0 6px 6px 0;color:#4a586e}
+blockquote p{margin:3px 0;font-size:12.8px;line-height:1.7}
+code{background:#f2f5f9;padding:1.5px 5px;border-radius:4px;font-size:12.4px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d4e89}
+pre{background:#f8fafc;border:1px solid #e8eef6;border-left:3px solid #1283ff;border-radius:6px;
+  padding:12px 15px;overflow-x:auto;margin:13px 0}
+pre code{background:none;padding:0;font-size:12.4px;line-height:1.7;color:#2b3648;white-space:pre}
+.tbl{overflow-x:auto;margin:13px 0;border:1px solid #e6ebf2;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.7px;background:#fff}
+th,td{border-bottom:1px solid #eef2f7;border-right:1px solid #f3f6fa;padding:8px 11px;
+  text-align:left;vertical-align:top;line-height:1.6}
+th{background:#f7fafd;font-weight:600;color:#33415a;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:last-child,th:last-child{border-right:0}
+img{max-width:100%;border-radius:8px}
+.fig{margin:18px 0;border:1px solid #e6ebf2;border-radius:10px;background:#fbfdff;overflow:hidden}
+.fig-hd{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid #eef2f7;background:#fff}
+.fig-hd b{font-size:11.5px;font-weight:600;color:#1283ff;background:#eef5ff;padding:2px 8px;border-radius:5px}
+.fig-hd span{font-size:12.5px;font-weight:500;color:#243044}
+.fig-hd i{font-style:normal;font-size:11px;color:#9aa6b8;margin-left:auto}
+.fig-body{position:relative;overflow:hidden;padding:16px 14px 10px;text-align:center}
+.fig.is-tall .fig-body{max-height:460px}
+.fig.is-tall .fig-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;
+  background:linear-gradient(180deg,rgba(251,253,255,0),#fbfdff);pointer-events:none}
+.fig.is-tall.is-open .fig-body{max-height:none}
+.fig.is-tall.is-open .fig-body::after{display:none}
+.fig-svg svg{width:var(--w,auto);max-width:100%;height:auto;display:block;margin:0 auto}
+.fig-ft{display:flex;align-items:center;gap:8px;padding:8px 13px;border-top:1px solid #eef2f7;background:#fff}
+.fig-size{font-size:11px;color:#b0bccb;font-variant-numeric:tabular-nums}
+.fig-btn{margin-left:auto;border:1px solid #dfe6f0;background:#fff;border-radius:6px;
+  padding:4px 11px;font-size:11.5px;color:#5b6a82;font-family:inherit;cursor:pointer}
+.fig-btn:hover{border-color:#cfe1f8;color:#1283ff;background:#f7fafd}
+.fig-btn+.fig-btn{margin-left:0}
+.zoom{position:fixed;inset:0;z-index:9000;background:#0b1220;display:none}
+.zoom.is-open{display:block}
+.zoom-stage{position:absolute;inset:0;overflow:hidden;cursor:grab}
+.zoom-stage.is-drag{cursor:grabbing}
+.zoom-inner{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.zoom-inner svg{display:block;background:#fff;border-radius:8px}
+.zoom-bar{position:absolute;top:14px;right:16px;display:flex;gap:8px;align-items:center;z-index:2}
+.zoom-bar button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);
+  color:#fff;border-radius:6px;padding:5px 11px;font-size:12px;font-family:inherit;cursor:pointer}
+.zoom-bar button:hover{background:rgba(255,255,255,.2)}
+.zoom-tip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(255,255,255,.45);font-size:11.5px}
+.top{position:fixed;right:26px;bottom:22px;width:36px;height:36px;border-radius:50%;
+  border:1px solid #dfe6f0;background:#fff;color:#5b6a82;cursor:pointer;display:none;
+  place-items:center;font-size:14px;box-shadow:0 2px 10px rgba(15,23,42,.09)}
+.top.show{display:grid}
+@media (max-width:900px){
+  .side{display:none}
+  .doc{padding:24px 20px 80px}
+}
+@media print{
+  header,.top,.side,.fig-ft,.zoom{display:none!important}
+  .doc{display:block!important;max-width:none;padding:0}
+  main{overflow:visible}
+  .fig{break-inside:avoid;page-break-inside:avoid}
+  .fig.is-tall .fig-body{max-height:none}
+  .fig-body::after{display:none}
+}
+</style>
+
+<style>
+.doc-head .doc-meta b{font-weight:600;color:#4a586e}
+.doc .lead{font-size:12.8px;color:#4a586e}
+.doc blockquote p{margin:3px 0}
+.doc p code,.doc li code,.doc td code{word-break:break-word}
+.fig{margin:18px 0;border:1px solid #e6ebf2;border-radius:10px;background:#fbfdff;overflow:hidden}
+.fig-body{padding:14px 14px 10px;text-align:center;background:#fbfdff}
+.fig-body img{max-width:100%;border-radius:6px;cursor:zoom-in;border:1px solid #eef2f7;background:#fff}
+.fig-cap{padding:8px 14px;border-top:1px solid #eef2f7;background:#fff;font-size:12px;color:#5b6a82;text-align:center;line-height:1.6}
+li.task{list-style:none;margin-left:-18px}
+li.task .chk{display:inline-block;width:13px;height:13px;border:1.5px solid #9aa6b8;border-radius:3px;
+  margin-right:8px;vertical-align:-2px;background:#fff}
+table{min-width:680px}
+.doc-foot{margin-top:34px;padding-top:14px;border-top:1px dashed #e6ebf2;font-size:11.5px;color:#93a0b2;line-height:1.8}
+.lightbox{position:fixed;inset:0;z-index:9500;background:rgba(9,16,30,.88);display:none;align-items:center;
+  justify-content:center;padding:28px;cursor:zoom-out}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:92vh;border-radius:8px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media print{.lightbox{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hd"><h2>指标定义</h2><p>产品口径定义（方案专家 AI Agent）　·　metric-spec v2.4　·　共 9 节　·　4 张配图</p></div>
+  </header>
+  <div class="body">
+    <aside class="side"><div class="side-hd"><b>目录</b><span>9 节</span></div><nav class="toc is-active" data-i="0"><a href="#m-1" data-t="m-1">一、指标口径定义卡（唯一权威口径）</a><a href="#m-2" data-t="m-2">二、ID 体系与任务切分规则</a><a href="#m-3" data-t="m-3">三、事件表定义（研发实现清单）</a><a href="#m-4" data-t="m-4">四、归因枚举与优先级（保证 MECE）</a><a href="#m-5" data-t="m-5">五、数据质量对账规则（分母可信的前提）</a><a href="#m-6" data-t="m-6">六、验收标准与发布门禁</a><a href="#m-7" data-t="m-7">七、示例演算（假设数据，仅用于校验口径算式）</a><a href="#m-8" data-t="m-8">八、人工评测与打分标准（rubric，评分细则）</a><a href="#m-9" data-t="m-9">九、面试口述版（30 秒）</a></nav></aside>
+    <main><section class="doc is-active" id="doc-0">
+      <div class="doc-head">
+        <div class="doc-line" style="--c:#1283ff"><span class="dot"></span>指标口径 · metric-spec v2.4</div>
+        <h1>产品口径定义</h1>
+        <p class="doc-desc">指标与数据的唯一权威口径来源：指标口径、ID 体系、事件表、归因枚举、数据对账与人工评测</p>
+        <p class="doc-meta">9 节　·　4 张配图　·　口径负责人 曾玉萍　·　生效日期 2026.04.15</p>
+      </div>
+      <blockquote>
+<p><strong>文档定位</strong>：AI Agent 指标与数据的<strong>产品口径说明书</strong>，作为 PRD 附件交付研发、算法、测试与数据分析，是「有效任务数 / 成功率 / 归因」唯一权威口径来源。
+<strong>口径版本</strong>：<code>metric-spec v2.4</code> ｜ <strong>生效日期</strong>：<code>&lt;2026.04.15&gt;</code> ｜ <strong>口径负责人</strong>：曾玉萍 ｜ <strong>适用范围</strong>：公建节能改造 / 光伏 / 能源项目的方案生成、投资测算、能源审计类任务。
+<strong>使用说明</strong>：文中 <code>&lt;……&gt;</code> 为需按项目实际确认的占位；第 7 节演算使用<strong>假设数据，仅用于校验算式</strong>，不代表真实业务结果。
+<strong>变更铁律</strong>：口径变更必须升版本号并附迁移说明，历史数据按旧口径归档，<strong>禁止原地修改分母或归因枚举</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="m-1">一、指标口径定义卡（唯一权威口径）</h2>
+<h3 id="m-1-1">1.1 核心口径表</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>业务含义</th>
+<th>分子</th>
+<th>分母</th>
+<th>过滤 / 排除规则</th>
+<th>切片维度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>已接管有效任务数</strong></td>
+<td>系统真正开始执行的任务量</td>
+<td>—（本身即分母 <code>D</code>） | 窗口内 <code>task_accepted</code> 的去重 <code>task_id</code> 数</td>
+<td>去重、排除无效输入、排除提交前取消；不含自动重试产生的新 attempt</td>
+<td>日期、项目、任务类型、产品/模型/Prompt/知识库版本、环境（正式/灰度）</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>首次通过率 FPY</strong></td>
+<td>一次做对的能力与体验</td>
+<td><code>attempt_no = 1</code> 且 <code>revision_no = 1</code>、终态为 <code>succeeded</code> 的 task 数 | <code>D</code></td>
+<td>不含自动重试后才成功的任务</td>
+<td>同上 + 失败归因</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>最终成功率</strong></td>
+<td>系统兜底后的可用率</td>
+<td>窗口内最终状态为 <code>succeeded</code> 的 task 数（含同任务内自动重试） | <code>D</code></td>
+<td><strong>不含</strong>「人工修改后才采纳」；单列人工协助完成率</td>
+<td>同上 + 失败归因</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>失败归因分布</strong></td>
+<td>15% 失败去哪了</td>
+<td>各 <code>primary_failure_code</code> 的 task 数 | <code>D − succeeded 数</code></td>
+<td>每个失败 task 只归一个 code（按 4.2 优先级）</td>
+<td>归因码、任务类型、版本</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>无效输入率</strong></td>
+<td>入口与引导质量</td>
+<td><code>input_rejected</code> 的去重请求数</td>
+<td>前端去重请求总数</td>
+<td>不进成功率分母</td>
+<td>拒绝原因码、端类型</td>
+</tr>
+<tr>
+<td><strong>提交前取消率</strong></td>
+<td>提交流程体验</td>
+<td><code>cancelled_before_start</code> 的去重请求数</td>
+<td>前端去重请求总数</td>
+<td>不进成功率分母</td>
+<td>触发节点、等待时长</td>
+</tr>
+<tr>
+<td><strong>中途放弃率</strong></td>
+<td>执行过程体验</td>
+<td><code>user_aborted</code> 的 task 数 | <code>D</code></td>
+<td><strong>进分母、单列</strong>，不混进模型/工具失败</td>
+<td>发生时步骤、已耗时</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>采纳率 / 人工编辑距离</strong></td>
+<td>用户侧质量校准</td>
+<td>未大幅修改即采纳的 task 数 / 用户修改字符占比</td>
+<td>已交付（<code>succeeded</code>）task 数</td>
+<td>用于校准「系统判成功」是否等于「用户可用」</td>
+<td>任务类型、版本</td>
+</tr>
+<tr>
+<td><strong>单任务平均成本</strong></td>
+<td>商业化与毛利</td>
+<td>窗口内 Token/算力/兜底成本之和</td>
+<td><code>D</code></td>
+<td>含重试与兜底成本</td>
+<td>任务类型、模型、版本</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-1-2">1.2 「成功」的双重判定（必须同时满足）</h3>
+<ul>
+<li><strong>系统判定（进分子的必要条件）</strong>：产出了约定交付物 + schema 校验通过 + 引用溯源命中 + 关键数值经确定性公式复算一致 + 未超步骤上限与超时；</li>
+<li><strong>用户侧校准（不直接改分子，用于回捞 badcase）</strong>：采纳率、人工编辑距离、点踩率；系统判成功但用户大幅返工或点踩的，回捞进 badcase 并反修验收口径与模型。</li>
+</ul>
+<blockquote>
+<p><strong>口径一句话</strong>：分母是「已接管的有效任务数」，锚点为 <code>task_accepted</code>；分子要求「业务验收条件全部通过」；FPY 与最终成功率强制并列披露，二者的差值反映重试/兜底掩盖了多少问题。</p>
+<p><strong>交叉引用</strong>：这里的「成功判定」是<strong>系统自动判定</strong>（决定进不进分子）；<strong>人怎么给一条输出打分、怎么保证多人判得一致</strong>，见第八章「人工评测与打分标准（rubric，评分细则）」，两者的分工与衔接见 8.3。</p>
+</blockquote>
+<hr>
+<h2 id="m-2">二、ID 体系与任务切分规则</h2>
+<p><figure class="fig"><div class="fig-body"><img src="assets/metrics/01-五类ID与三道对账全景.png" alt="五类 ID 层级与三道数据对账全景（方案专家 Agent）" loading="lazy"></div><figcaption class="fig-cap">五类 ID 层级与三道数据对账全景（方案专家 Agent）</figcaption></figure></p>
+<h3 id="m-2-1">2.1 五类 ID 的定义与生成方</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>业务含义</th>
+<th>生成方与时机</th>
+<th>是否程序自动识别</th>
+<th>后端定义规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_id</code> | 用户一次工作台会话的容器 | 前端/会话服务，打开会话时生成 | 技术标识自动生成；<strong>会话边界是产品定义的</strong> | 会话有效期 <code>&lt;如 30min 无操作过期&gt;</code>；切换项目或显式「新会话」时重建</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>task_id</code></strong> | <strong>一次被接管的、有可验收交付结果的业务任务</strong>（分母单位） | <strong>入口服务</strong>，在 <code>task_accepted</code> 时创建并返回前端</td>
+<td><strong>否</strong>：由业务规则判定，不是模型自动悟出</td>
+<td>见 2.2 切分规则；同一任务全链路透传，前端不得自造</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>turn_id</code></td>
+<td>任务内一次「用户消息 + 系统响应」的对话轮次</td>
+<td>会话服务/编排框架自增</td>
+<td>是（技术自增）</td>
+<td>定义什么算一轮；用于多轮补参、确认的计数</td>
+</tr>
+<tr>
+<td><code>attempt_id</code></td>
+<td>编排器一次完整执行尝试</td>
+<td>编排器（如 LangGraph run / Checkpointer）每次启动执行时生成</td>
+<td>基本自动；<strong>重试边界需产品/工程约定</strong></td>
+<td>超时/工具失败自动重试、从 Checkpoint 恢复续跑是否记新 attempt，需写死</td>
+</tr>
+<tr>
+<td><code>revision</code> | 同一交付物的用户可见版本 | 业务服务，在用户触发修订或确认后重算时递增 | <strong>否</strong>：需业务规则判定「修订 vs 新任务」 | 版本号 v1、v2…；与 <code>attempt_no</code> 是<strong>正交维度</strong>，不互相推导</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-2-2">2.2 <code>task_id</code> 如何识别「这是一个 task」</h3>
+<p><strong>判定主信号（按优先级，均在入口层确定性执行）</strong></p>
+<ol>
+<li><strong>显式任务提交</strong>：用户点击「生成投资测算表 / 生成技术方案 / 开始能源审计」等有明确交付目标的提交动作 → 入口层校验输入契约通过后创建 <code>task_id</code>，写 <code>task_accepted</code>；</li>
+<li><strong>交付物契约</strong>：请求携带 <code>task_type</code>（<code>investment_calc</code> / <code>proposal_ppt</code> / <code>energy_audit</code>）与交付物 schema，一个 task 对应<strong>一个可验收交付物实例</strong>；</li>
+<li><strong>进行中任务绑定</strong>：若该会话存在 <code>active_task_id</code>，且用户输入/动作指向该交付物（补参数、勾选确认、修订口径、系统反问后的回答），则路由到现有 <code>task_id</code>，只递增 <code>turn_id</code>；</li>
+<li><strong>模糊时反问</strong>：用户表述既可能是延续也可能是新目标时，向用户确认「继续当前测算，还是新建任务？」，<strong>不默默合并也不默默拆分</strong>（否则分母失真）。</li>
+</ol>
+<p><strong>模型的位置</strong>：模型可辅助输出「意图分类建议（延续 / 新建）」，但创建或绑定 <code>task_id</code> 的决策必须由入口层确定性代码执行，并留存决策依据（规则命中 / 用户确认 / 模型建议）供审计。</p>
+<h3 id="m-2-3">2.3 方案专家 Agent 切分示例</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>用户动作</th>
+<th>判定</th>
+<th>标识变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>点击「生成鄱阳县政府大楼节能改造投资测算表」</td>
+<td>新任务</td>
+<td>新建 <code>task_id = T01</code>，<code>attempt_no=1</code>，<code>revision_no=v1</code></td>
+</tr>
+<tr>
+<td>系统反问电价，用户答「0.68 元/kWh」</td>
+<td>同一任务补参</td>
+<td><code>T01</code> 不变，<code>turn_id +1</code></td>
+</tr>
+<tr>
+<td>勾选参数确认、系统复算超时后自动重跑</td>
+<td>同一任务重试</td>
+<td><code>T01</code> 不变，<code>attempt_no=2</code>，<code>revision_no=v1</code></td>
+</tr>
+<tr>
+<td>用户要求「把节能率改成 12% 重新出表」</td>
+<td>同一交付物修订</td>
+<td><code>T01</code> 不变，<code>revision_no=v2</code>；若完整重跑编排则 <code>attempt_no=3</code>，若仅局部复算则不变</td>
+</tr>
+<tr>
+<td>用户新建「B 楼光伏收益测算」</td>
+<td>新任务</td>
+<td>新建 <code>task_id = T02</code></td>
+</tr>
+<tr>
+<td>用户双击提交按钮（30s 内同一幂等键）</td>
+<td>重复合并</td>
+<td>返回 <code>T01</code>，记 <code>task_deduped</code>，不新增分母</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-2-4">2.4 <code>attempt_id</code> 与 <code>revision</code> 的关系（常见误解）</h3>
+<ul>
+<li><code>attempt_no</code> 是<strong>系统执行维度</strong>，衡量稳定性；<code>revision_no</code> 是<strong>业务产物版本维度</strong>，衡量交付物迭代；二者正交，不能互相推导；</li>
+<li>新增一个 revision <strong>可能</strong>伴随新 attempt（完整重跑编排时），但也可能不新增（仅触发公式节点局部复算、同一 run 内完成）；</li>
+<li><strong>指标影响</strong>：FPY 只认 <code>attempt_no=1</code> 且 <code>revision_no=v1</code> 即达标；revision ≥ v2 的修订成功<strong>不计入自动化成功率分子</strong>，另报「修订率」，避免用户反复改需求混淆成功率；自动重试（attempt ≥ 2）不加分母，但拉大 FPY 与最终成功率的差值。</li>
+</ul>
+<hr>
+<h2 id="m-3">三、事件表定义（研发实现清单）</h2>
+<h3 id="m-3-1">3.1 状态锚点与埋点规则</h3>
+<p><strong>分母锚点：<code>task_accepted</code>（系统正式接管并开始执行）｜ 非锚点：<code>task_created</code>（用户点击提交）</strong></p>
+<p><figure class="fig"><div class="fig-body"><img src="assets/metrics/02-有效任务数分母锚点.png" alt="有效任务数分母锚点：created 与 accepted 边界及三类排除" loading="lazy"></div><figcaption class="fig-cap">有效任务数分母锚点：created 与 accepted 边界及三类排除</figcaption></figure></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>事件名</th>
+<th>触发时点</th>
+<th>写入方</th>
+<th>进分母？</th>
+<th>必带字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task_created</code> | 用户点击提交、请求到达入口层 | 入口服务 | 否 | <code>client_request_id</code>、<code>session_id</code>、<code>user_id</code>、<code>task_type</code>、输入摘要</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>task_deduped</code> | 命中幂等键被合并 | 入口服务 | 否 | <code>client_request_id</code>、命中的 <code>task_id</code>、幂等键、时间窗</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>input_rejected</code> | 输入契约校验不通过 | 入口服务 | 否 | <code>client_request_id</code>、<code>reason_code</code>（空输入/缺必填/越界/越权/无知识源）</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>cancelled_before_start</code> | 未进入执行前用户放弃 | 入口服务 | 否 | <code>client_request_id</code>、放弃节点（校验前/确认页/超时未到达）</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>task_accepted</code></strong> | 编排器创建 <code>task_id</code> 并启动首步 | 入口服务 + 编排器 | <strong>是（分母 <code>D</code>）</strong> | <code>task_id</code>、<code>session_id</code>、<code>user_id</code>、<code>task_type</code>、版本标签集</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>turn_started</code> / <code>turn_ended</code> | 任务内一轮对话开始/结束 | 会话服务 | 明细 | <code>task_id</code>、<code>turn_id</code>、用户输入类型</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>attempt_started</code> / <code>attempt_finished</code> | 一次执行尝试开始/结束 | 编排器 | 明细 | <code>task_id</code>、<code>attempt_id</code>、<code>revision_no</code>、起止时间、终止原因</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>step_completed</code> | 单个节点/工具成功 | 编排器 | 明细 | <code>task_id</code>、<code>attempt_id</code>、<code>step_name</code>、耗时、Token、成本</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>tool_failed</code> / <code>validation_failed</code> | 工具报错或校验拦截 | 编排器 | 明细 + 归因 | <code>task_id</code>、<code>attempt_id</code>、错误码、<code>failure_stage</code></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>task_succeeded</code></strong> | 业务验收条件全部通过 | 编排器 + 校验服务 | <strong>是（分子）</strong> | <code>task_id</code>、最终 <code>attempt_id</code>、<code>revision_no</code>、校验结果集</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>task_failed</code></strong> | 达终态失败（超时/步数上限/不可恢复错误） | 编排器 | <strong>是（失败归因）</strong> | <code>task_id</code>、<code>primary_failure_code</code>、失败详情</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong><code>user_aborted</code></strong> | 已接管后用户主动停止 | 编排器 | <strong>是（单列放弃率）</strong> | <code>task_id</code>、发生时 <code>step_name</code>、已耗时</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>user_feedback</code> | 点踩/点赞/评论/大幅编辑 | 产品前端 | 校准 | <code>task_id</code>、<code>feedback_type</code>、编辑距离</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-3-2">3.2 通用必带字段（所有事件）</h3>
+<p><code>event_id</code>（唯一）、<code>event_name</code>、<code>event_ts</code>（服务端时间）、<code>task_id</code>（<code>task_created</code> 之前可空，之后必填）、<code>session_id</code>、<code>user_id</code>、<code>client_request_id</code>、<code>attempt_id</code>、<code>revision_no</code>、<code>app_version</code>、<code>prompt_version</code>、<code>model_version</code>、<code>kb_version</code>、<code>env</code>。</p>
+<h3 id="m-3-3">3.3 三张核心数据表</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>性质</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tasks</code> | 按 <code>task_id</code> 唯一的主表，记录当前态、当前 <code>revision_no</code>、attempt 数、<code>primary_failure_code</code></td>
+<td>分母与成功率的权威事实源</td>
+<td></td>
+</tr>
+<tr>
+<td><code>task_events</code></td>
+<td><strong>append-only</strong> 追加事件流</td>
+<td>归因、时序回放、FPY/最终成功率聚合</td>
+</tr>
+<tr>
+<td><code>task_attempts</code></td>
+<td>每次执行尝试一行，含成本、耗时、终止原因</td>
+<td>计算重试率、FPY 与成本</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>与 Trace / Checkpoint 的边界</strong>：Checkpoint 保存<strong>可恢复的业务状态</strong>（供任务续跑），Trace 保存<strong>用于分析的执行证据</strong>（供排障与评测）。删掉 Trace 不应导致任务无法恢复，也不能把 Trace 当任务数据库来算分母；指标只从上述三张服务端任务事实表计算，Trace 用于回溯证据与 badcase 归因。</p>
+</blockquote>
+<hr>
+<h2 id="m-4">四、归因枚举与优先级（保证 MECE）</h2>
+<h3 id="m-4-1">4.1 归因枚举字典</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>code</th>
+<th>含义</th>
+<th>典型证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INTENT_PARSE_ERROR</code></td>
+<td>意图/任务类型识别错</td>
+<td>trace 中路由到错误 task_type</td>
+</tr>
+<tr>
+<td><code>PARAM_EXTRACT_ERROR</code></td>
+<td>参数抽取遗漏或单位/口径错</td>
+<td>抽取字段与报告原文不一致</td>
+</tr>
+<tr>
+<td><code>RETRIEVAL_MISS</code></td>
+<td>检索未召回正确文档片段</td>
+<td>召回 topK 无目标页码</td>
+</tr>
+<tr>
+<td><code>VERSION_CONFLICT</code></td>
+<td>引用了错误版本报告或跨项目混用</td>
+<td>页码命中但报告版本与项目不符</td>
+</tr>
+<tr>
+<td><code>TOOL_ERROR</code></td>
+<td>接口报错、限流、权限不足</td>
+<td>工具调用返回非 2xx / 超时</td>
+</tr>
+<tr>
+<td><code>VALIDATION_FAILED</code></td>
+<td>schema / 引用 / 公式复算校验拦截</td>
+<td>校验服务返回失败明细</td>
+</tr>
+<tr>
+<td><code>STEP_LIMIT_EXCEEDED</code></td>
+<td>死循环或超步骤/超时上限</td>
+<td>执行步数或耗时触顶</td>
+</tr>
+<tr>
+<td><code>QUALITY_REJECTED</code></td>
+<td>结果质量不达标（点踩、大幅返工、转人工）</td>
+<td>反馈与人工评测</td>
+</tr>
+<tr>
+<td><code>USER_ABORTED</code> | 已接管后用户主动停止 | <code>user_aborted</code> 事件</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-4-2">4.2 单一归因优先级（从高到低，命中即停）</h3>
+<p><code>TOOL_ERROR</code> → <code>VERSION_CONFLICT</code> → <code>RETRIEVAL_MISS</code> → <code>VALIDATION_FAILED</code> → <code>STEP_LIMIT_EXCEEDED</code> → <code>INTENT_PARSE_ERROR</code> → <code>PARAM_EXTRACT_ERROR</code> → <code>USER_ABORTED</code> → <code>QUALITY_REJECTED</code></p>
+<p><strong>原则</strong>：<code>primary_failure_code</code> 每个失败 task 只能取一个值，按上述优先级取最高；其余次要原因写入 <code>secondary_codes</code> 仅供分析。这样各归因占比加总恒等于 100%，不会出现「既是检索错又是模型错」的重复计数。</p>
+<hr>
+<h2 id="m-5">五、数据质量对账规则（分母可信的前提）</h2>
+<p><figure class="fig"><div class="fig-body"><img src="assets/metrics/03-三道数据对账机制.png" alt="三道数据对账实现机制：数据来源、算式、异常样例与处置" loading="lazy"></div><figcaption class="fig-cap">三道数据对账实现机制：数据来源、算式、异常样例与处置</figcaption></figure></p>
+<h3 id="m-5-1">5.1 三道对账</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>对账项</th>
+<th>算式</th>
+<th>抓什么问题</th>
+<th>实现要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>task_id 断链率</strong></td>
+<td><code>异常 task 数 ÷ 全部 task 数</code>；异常定义：有终态无 <code>task_accepted</code> / 子事件 <code>task_id</code> 不匹配或孤儿事件 / 同 <code>task_id</code> 对应多个 <code>session_id</code> | 并发串会话、异步回调丢 ID、重试未继承父 ID | <code>GROUP BY task_id</code> + <code>HAVING</code> 条件筛异常集合，落 <code>data_quality_anomalies</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>事件丢失率</strong></td>
+<td><code>(模型网关真实调用数 − Trace observation 数) ÷ 网关调用数</code>；辅以防漏检：必经序列 <code>accepted → 执行 → 终态</code> 缺失占比</td>
+<td>SDK 异步上报失败、队列丢消息、采样误配、进程被 kill 未 flush</td>
+<td>用独立第二信源（模型网关/工具服务访问日志）交叉校验；统计留 T+1 迟到缓冲</td>
+</tr>
+<tr>
+<td><strong>前后一致性</strong></td>
+<td><code>|前端去重请求数 − (accepted + rejected_invalid + cancelled_before_start + 在途未终结 + 网络未到达)| ÷ 前端去重请求数</code></td>
+<td>前后端口径不一致、客户端重试策略变更、幂等窗口不匹配</td>
+<td>按天/按端分组聚合对账，差值按原因码拆解</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="m-5-2">5.2 异常处置</h3>
+<ul>
+<li>断链率 / 丢失率 / 对账差值超阈值（建议起始阈值 <code>&lt;如 0.5%&gt;</code>，按实际校准）→ 自动告警并暂停使用该时段数据对外汇报；</li>
+<li>无法修复的时段标记「口径不可用」，<strong>不估算补齐分母</strong>；</li>
+<li>每次异常形成一条数据修复单，根因写入口径变更记录。</li>
+</ul>
+<hr>
+<h2 id="m-6">六、验收标准与发布门禁</h2>
+<h3 id="m-6-1">6.1 埋点与口径验收清单</h3>
+<ul>
+<li class="task"><span class="chk" aria-hidden="true"></span>3.1 事件表中所有事件在测试环境可复现，字段非空率 <code>100%</code>（<code>task_id</code> 在 <code>accepted</code> 之后必填）</li>
+<li class="task"><span class="chk" aria-hidden="true"></span>埋点覆盖率 ≥ <code>&lt;X%&gt;</code>（关键事件无漏报，与网关流水对账）</li>
+<li class="task"><span class="chk" aria-hidden="true"></span><code>task_id</code> 断链率 ≤ <code>&lt;Y%&gt;</code>，前后一致性差值 ≤ <code>&lt;Z%&gt;</code></li>
+<li class="task"><span class="chk" aria-hidden="true"></span>归因字段 <code>primary_failure_code</code> 非空率 <code>100%</code>，分类与人工抽检一致率 ≥ <code>&lt;W%&gt;</code></li>
+<li class="task"><span class="chk" aria-hidden="true"></span>FPY / 最终成功率 / 归因分布可在报表按版本与场景切片复现，且与人工复盘结论一致</li>
+<li class="task"><span class="chk" aria-hidden="true"></span>口径版本 <code>metric-spec v1.0</code> 已冻结，变更走评审与版本号升级</li>
+</ul>
+<h3 id="m-6-2">6.2 上线门禁</h3>
+<p>任何 Prompt / 检索 / 模型 / 工作流版本上线前，必须同时通过<strong>效果门禁</strong>（离线固定评测集回归 + 灰度线上指标）与<strong>数据门禁</strong>（断链率/丢失率/对账差值达标），任一不达标不得放量。</p>
+<hr>
+<h2 id="m-7">七、示例演算（假设数据，仅用于校验口径算式）</h2>
+<blockquote>
+<p>以下为<strong>纯假设的 1 天流量</strong>，目的是验证分子分母与归因加总是否自洽，不代表任何真实项目业绩。它与《ai产品经理面试100问.md》附录的<strong>案例数据卡</strong>（近 30 天 4,200 条、六类归因 16/20/28/18/12/6%）不是同一组数据：本章只校验算式，面试时讲案例数据卡那一套即可，不要混着报。</p>
+</blockquote>
+<p><strong>入口侧（前端）</strong>：去重请求 <code>1,080</code> 条
+- <code>input_rejected</code> = 40，<code>cancelled_before_start</code> = 30，重复合并 <code>task_deduped</code> = 20（已合并进原请求），网络未到达 = 10
+- 因此 <code>accepted</code>（分母 <code>D</code>）= <code>1,080 − 40 − 30 − 10 = 1,000</code> 个有效任务（对账差值 0，自洽）</p>
+<p><strong>执行侧</strong>：
+- <code>attempt_no=1</code> 即达标：<code>760</code> 个 → <strong>FPY = 760 / 1,000 = 76.0%</strong>
+- 自动重试后达标：<code>90</code> 个 → <strong>最终成功率 = (760 + 90) / 1,000 = 85.0%</strong>
+- 失败（含中途放弃）：<code>150</code> 个，按 4.2 优先级单一归因：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>归因码</th>
+<th>数量</th>
+<th>占失败比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VERSION_CONFLICT</code></td>
+<td>45</td>
+<td>30.0%</td>
+</tr>
+<tr>
+<td><code>RETRIEVAL_MISS</code></td>
+<td>30</td>
+<td>20.0%</td>
+</tr>
+<tr>
+<td><code>VALIDATION_FAILED</code></td>
+<td>24</td>
+<td>16.0%</td>
+</tr>
+<tr>
+<td><code>TOOL_ERROR</code></td>
+<td>21</td>
+<td>14.0%</td>
+</tr>
+<tr>
+<td><code>STEP_LIMIT_EXCEEDED</code></td>
+<td>12</td>
+<td>8.0%</td>
+</tr>
+<tr>
+<td><code>PARAM_EXTRACT_ERROR</code></td>
+<td>9</td>
+<td>6.0%</td>
+</tr>
+<tr>
+<td><code>USER_ABORTED</code></td>
+<td>9</td>
+<td>6.0%</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>150</strong></td>
+<td><strong>100.0%</strong>（MECE 校验通过）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>解读</strong>：FPY 与最终成功率相差 <code>9.0pp</code>，说明 90 个任务靠重试兜住；失败中占比最高的是 <code>VERSION_CONFLICT</code>（30%），优先修「报告版本元数据隔离」，而不是笼统优化 Prompt。</p>
+<hr>
+<h2 id="m-8">八、人工评测与打分标准（rubric，评分细则）</h2>
+<blockquote>
+<p>本章补齐的是「人怎么给一条输出打分、打几分算对」，与 1.2 的「系统怎么自动判定成功/失败」互补：一个进分子，一个做校准。它同时是第 2、12、13 题的共同底座。</p>
+</blockquote>
+<h3 id="m-8-1">8.1 系统判定与人工打分，不是一回事</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>系统判定（1.2）</th>
+<th>人工打分（本章）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁做</td>
+<td>代码自动（schema 校验 + 引用命中 + 公式复算）</td>
+<td>标注员（labeler，打标签的人）按 rubric 判</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>二值：成功 / 失败（进不进分子）</td>
+<td>分档：满分 / 部分分 / 0 分</td>
+</tr>
+<tr>
+<td>覆盖</td>
+<td>全量、线上、每次任务</td>
+<td>抽样、离线、评测集上</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>算成功率</td>
+<td>算准确率、校准系统判定、回捞 badcase（失败案例）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一句话</strong>：系统判定管「全量线上算成功率」，人工打分管「离线算准确率 + 校验系统判得对不对」。第 2 题那个 60%→88%，分子分母都是人工按 rubric 判出来的。</p>
+<h3 id="m-8-2">8.2 打分维度与分档标准（rubric）</h3>
+<p>打分标准不能写「看是否准确」这种含糊话，要拆成维度、每个维度写清各档条件。以方案专家 Agent 抽取「电价」字段为例（4 维度、每维 0/0.5/1 分，总分 4 分）：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>满分 1 分</th>
+<th>部分分 0.5 分</th>
+<th>0 分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>数值正确性</strong>（数值对不对）</td>
+<td>电价与 P12·表3-1 完全一致</td>
+<td>数值在合理区间但非报告原值（如四舍五入差异）</td>
+<td>数值错，或报告里没有却编了一个</td>
+</tr>
+<tr>
+<td><strong>引用溯源</strong>（页码表号能否回溯）</td>
+<td>附 P12·表3-1，点击可回到原文</td>
+<td>有页码但表号错 / 无法回溯</td>
+<td>无引用，或页码张冠李戴</td>
+</tr>
+<tr>
+<td><strong>单位口径</strong>（元/kWh、含税口径对不对）</td>
+<td>单位与口径都与报告一致</td>
+<td>单位对但口径（含税/不含税）未标注</td>
+<td>单位错（元 / 万元混用）</td>
+</tr>
+<tr>
+<td><strong>格式合规</strong>（schema 结构化输出契约）</td>
+<td>必填字段齐全、类型正确</td>
+<td>缺非关键字段</td>
+<td>关键字段缺失或类型错误</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>档位判定</strong>（阈值按项目校准，这里是示例）：总分 <code>≥3.5</code> 判「通过」；<code>2–3.5</code> 判「部分通过」；<code>&lt;2</code> 判「失败」。</p>
+<blockquote>
+<p><strong>面试要说清的判断</strong>：为什么数值和溯源要拆成两个维度分开打分？因为「数值对但没证据」和「数值错」是两种完全不同的错误——前者改引用链路，后者改抽取模型。合成一个「对/错」就丢失了归因信息，没法定位先修哪块。</p>
+</blockquote>
+<h3 id="m-8-3">8.3 标注流程（六步）</h3>
+<p><figure class="fig"><div class="fig-body"><img src="assets/metrics/04-人工评测与标注流程.png" alt="人工评测与数据标注流程：三者关系、标注六步、一致性闸门" loading="lazy"></div><figcaption class="fig-cap">人工评测与数据标注流程：三者关系、标注六步、一致性闸门</figcaption></figure></p>
+<ol>
+<li><strong>定 rubric（评分细则）</strong>：写清每个维度每档的判定条件，如「电价对 + 附 P12 页码 = 满分」。这是地基，含糊一句「看是否准确」必然崩。</li>
+<li><strong>抽样 sampling（抽取样本）</strong>：从真实流量分层抽（高频 60% / 边界 25% / 对抗 15%），不能只挑好看的 case（案例）。</li>
+<li><strong>双人盲标 blind labeling（盲标注）</strong>：每条样本给 2 名标注员独立打标，互相看不到对方结果，避免互相影响。</li>
+<li><strong>算一致性 consistency（一致性）</strong>：用 κ（Kappa，一致性系数）衡量，两人 85% 判一致对应 κ≈0.7；<strong>κ≥0.6 才可用</strong>，否则先修 rubric 再标。</li>
+<li><strong>仲裁 arbitration（第三方裁决）</strong>：分歧样本由专家看原文定夺，并把裁决理由补进 rubric——标准越标越清晰。</li>
+<li><strong>入库</strong>：结果成为 golden set（标准答案集，也称黄金集），冻结版本，用来算准确率，并作为 badcase 回流、微调（fine-tuning，用标注数据二次训练模型）的素材。</li>
+</ol>
+<p><strong>一致性为什么是闸门</strong>：如果标注员各判各的（κ 很低），那「标准答案」本身就是乱的，60%→88% 的提升没有意义。三招保证可信：<strong>双人盲标 + κ 值把关 + 分歧仲裁沉淀规则</strong>。</p>
+<h3 id="m-8-4">8.4 与 1.2 成功判定的衔接</h3>
+<ul>
+<li><strong>标注产出 = 系统判定的校准真值（ground truth）</strong>：拿人工打分结果去核对系统判定，算「一致率」（写进 6.1 验收清单的 <code>分类与人工抽检一致率 ≥ W%</code>）；不一致的样本回捞，反修 1.2 的验收口径。</li>
+<li><strong>人工打分不改分子</strong>：线上成功率的分子仍由系统判定自动产生（全量、低成本）；人工打分只用于评测、校准和回捞，<strong>不直接改分子</strong>，避免人工介入把线上口径搞乱。</li>
+<li><strong>前后两次评测必须同一套 golden set</strong>：冻结版本、同一批样本、同随机种子，再叠加 holdout（留出集，全程不参与优化的样本）防过拟合——这正是第 2 题「证明没换尺子」的答案。</li>
+</ul>
+<hr>
+<h2 id="m-9">九、面试口述版（30 秒）</h2>
+<blockquote>
+<p>"我把口径写成了一份《产品口径定义》：分母锚点放在 <code>task_accepted</code>，因为 <code>created</code> 里混着重复点击、无效输入和提交前取消；同一 <code>task_id</code> 内的重试不加分母，FPY 和最终成功率并列报，差值暴露兜底掩盖的问题。失败归因按固定优先级取单一 code，保证 MECE、占比能加总到 100%。数据以服务端任务事实表为主源，用断链率、事件丢失率和前后一致性三道对账保分母可信，口径变更必须升版本，不允许原地改分母。"</p>
+</blockquote>
+<hr>
+      <p class="doc-foot">第 1 天 | 已掌握 0 题 | 错题本 0 题待清　·　明天第 1 天：Agent 指标口径与失败归因，1 道练习题：《你的 Agent 任务成功率怎么算？分母是什么？失败的 15% 去了哪里？》。明天直接开练？</p>
+    </section>
+    <button class="top" title="回到顶部">↑</button></main>
+  </div>
+</div>
+<div class="lightbox" id="lightbox"><img alt=""></div>
+<script>
+(function(){
+  var main=document.querySelector('main'), side=document.querySelector('.side');
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var lastIdx=-1;
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=document.getElementById(a.dataset.t);
+      if(!t) return;
+      var y=t.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-14;
+      main.scrollTo({top:y,behavior:'smooth'});
+    });
+  });
+  function mark(){
+    var mt=main.getBoundingClientRect().top, idx=0;
+    links.forEach(function(a,n){
+      var t=document.getElementById(a.dataset.t);
+      if(t && t.getBoundingClientRect().top-mt<=140) idx=n;
+    });
+    if(idx===lastIdx) return;
+    lastIdx=idx;
+    links.forEach(function(a,n){a.classList.toggle('is-cur',n===idx);});
+    var el=links[idx], sr=side.getBoundingClientRect(), lr=el.getBoundingClientRect();
+    if(lr.top<sr.top+6 || lr.bottom>sr.bottom-10){
+      side.scrollTop += (lr.top-sr.top)-sr.height/2+lr.height/2;
+    }
+  }
+  var tick=false;
+  main.addEventListener('scroll',function(){
+    if(tick) return; tick=true;
+    requestAnimationFrame(function(){tick=false;mark();});
+  });
+  mark();
+  var top=document.querySelector('.top');
+  main.addEventListener('scroll',function(){top.classList.toggle('show',main.scrollTop>400);});
+  top.addEventListener('click',function(){main.scrollTo({top:0,behavior:'smooth'});});
+  var box=document.getElementById('lightbox'), boxImg=box.querySelector('img');
+  [].slice.call(document.querySelectorAll('.fig-body img')).forEach(function(im){
+    im.addEventListener('click',function(){boxImg.src=im.src;box.classList.add('is-open');});
+  });
+  function closeBox(){box.classList.remove('is-open');}
+  box.addEventListener('click',closeBox);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') closeBox();});
+})();
+</script>
+</body>
+</html>
